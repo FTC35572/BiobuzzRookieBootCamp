@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rookie Robot Bootcamp</title>
+<meta name="claude:search" content="A browser learning game for new FIRST Tech Challenge robotics recruits, set in the 2026-27 BIOBUZZ season. You drive a mecanum robot around a foam-tile field to twelve stations covering FTC history, shop safety, metric, CAD, 3D printing, wiring, drivetrains, gears, Java, sensors, match strategy and teamwork, with real robot photos, hands-on simulators and checks whose hints grow each try. Finishing unlocks a reward page for the open-source NCSSM BIOBUZZ match simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly pit-crew coach: teach first, then let them try, never just test.
+   IDEA: the competition field is the map; every station is a workbench with a lesson and a hands-on simulator.
+   PICTURE: canvas field with eleven glowing pads and a drivable mecanum rookie bot.
+   COLOUR and TYPE: alliance blue band, field grey, safety yellow accent; Chakra Petch + Atkinson Hyperlegible.
+   LAYOUT: field large left, progress and station list right; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0f1217);--pan:light-dark(#fff,#1a1f27);--ink:light-dark(#14181e,#e9edf2);--mut:light-dark(#566170,#9ca7b5);--line:light-dark(#d5dbe3,#2d3540);--blue:#1857d6;--band:light-dark(#1857d6,#10398f);--hi:#ffc928;--ok:light-dark(#11804a,#3ccf82);--bad:light-dark(#c21f33,#ff6b7c);--soft:light-dark(#f4f6f9,#141920);--sky:light-dark(#e8f0ff,#16233d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+header{background:var(--band);color:#fff;padding:18px max(5vw,16px) 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-bottom:5px solid var(--hi)}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:4px 0 0;opacity:.9;max-width:62ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.xp{background:var(--hi);color:#1b1500;border-radius:999px;padding:8px 16px;font:700 17px "Chakra Petch",sans-serif;white-space:nowrap}
+.xp.r{background:#ffffff22;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;padding:24px max(5vw,16px);max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#22262d;border-radius:14px;padding:clamp(8px,1.6vw,16px);box-shadow:0 14px 30px -18px #0009}
+.fig{position:relative;aspect-ratio:1;width:100%;max-width:700px;margin:0 auto}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;touch-action:none;cursor:pointer}
+.fig canvas:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+.prompt{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 14px;border-radius:10px;font-size:15px;pointer-events:none;width:max-content;max-width:calc(100% - 20px);text-align:center;transition:opacity .2s}
+.prompt[hidden]{display:block;opacity:0}
+.help{color:#cfd6df;font-size:14px;margin:10px 4px 0;text-align:center}
+kbd{background:#3a414c;border-radius:4px;padding:1px 6px;font:13px system-ui;color:#fff}
+aside{display:grid;gap:14px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:22px;margin-bottom:10px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--hi);transition:width .4s}
+.meta{color:var(--mut);font-size:14px;margin:6px 0 0}
+.list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.st{width:100%;display:flex;gap:10px;align-items:center;text-align:start;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;color:inherit;font:inherit;cursor:pointer}
+.st:hover{border-color:var(--blue)}
+.num{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 14px "Chakra Petch"}
+.st b{font-size:15px}
+.st .ck{margin-inline-start:auto;font:700 14px "Chakra Petch";color:#c99400;white-space:nowrap;letter-spacing:1px}
+.st .ip{margin-inline-start:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+button{font:inherit}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.st:focus-visible,.opt:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.small{font-size:14px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:#05080dcc;display:grid;place-items:center;padding:12px;z-index:10}
+.ov[hidden]{display:none}
+.pan{position:relative;background:var(--pan);color:var(--ink);border-radius:16px;width:min(760px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(16px,3vw,28px);border-top:8px solid var(--c,var(--blue))}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;color:var(--mut);font-size:28px;cursor:pointer;border-radius:8px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 44px 8px 0;flex-wrap:wrap}
+.dh .disp{font-size:17px;color:var(--mut)}
+.prog{display:flex;gap:3px;margin:0 0 18px}
+.prog i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.prog i.d{background:var(--ok)}.prog i.c{background:var(--hi)}
+.pan h2{font-size:clamp(24px,4vw,32px);margin:4px 0 10px}
+.tag{display:inline-block;font:700 13px "Chakra Petch";padding:3px 10px;border-radius:99px;background:var(--sky);color:var(--blue)}
+.tag.q{background:#ffc92833;color:light-dark(#7a5900,#ffd666)}.tag.s{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lb p{margin:0 0 10px}.lb ul{margin:0 0 10px;padding-left:20px}.lb li{margin:4px 0}
+.q{font-size:19px;font-weight:700;margin:6px 0 14px}
+.opts{display:grid;gap:8px}
+.opt,.chip{text-align:start;min-height:46px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--soft);color:inherit;cursor:pointer}
+.opt:hover:not(:disabled),.chip:hover:not(:disabled){border-color:var(--blue)}
+.opt.good,.chip.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);text-decoration:line-through}
+.opt:disabled{cursor:default}
+pre{background:#11151b;color:#e6edf3;padding:12px 14px;border-radius:10px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:0 0 12px}
+pre .k{color:#ff9e7a}pre .s{color:#9be28b}pre .c{color:#7f8b99}pre .v{background:var(--hi);color:#1b1500;border-radius:4px;padding:0 5px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.illo{margin:0 0 12px;background:var(--soft);border-radius:10px;padding:8px}
+.illo svg{display:block;width:100%;height:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+input[type=number],input[type=text],select{font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--soft);color:inherit}
+input[type=number],input[type=text]{width:12em}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
+.seq{min-height:56px;border:2px dashed var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;margin-bottom:10px;counter-reset:n}
+.seq .chip{counter-increment:n;background:var(--pan)}
+.seq .chip::before{content:counter(n) ". ";font-weight:700;color:var(--blue)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.fb{margin-top:14px;padding:12px 16px;border-radius:10px;border-left:6px solid}
+.fb.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.fb.n{border-color:var(--hi);background:#ffc9281f}
+.fb b{display:block;margin-bottom:2px}
+.sim{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:8px}
+.goal{font-weight:700;margin:0 0 10px;padding:8px 12px;border-radius:8px;background:var(--sky)}
+.goal.win{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}}
+.ctl label{display:block;font-size:14px;margin-bottom:8px}
+.ctl output{font-weight:700;float:right}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.meter .bar i{background:var(--blue)}
+.meter span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.ports{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:#ff7a1a;padding:10px;border-radius:12px}
+.port{min-height:54px;border-radius:8px;border:2px solid #0004;background:#1d2128;color:#fff;cursor:pointer;font-size:14px;padding:6px}
+.port small{display:block;opacity:.8}
+.port.has{border-color:var(--hi)}
+.devs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip.sel{border-color:var(--blue);background:var(--sky)}
+.grid6{position:relative;width:min(100%,330px);aspect-ratio:1;display:grid;grid-template-columns:repeat(6,1fr);background:#3b4049;border-radius:8px;overflow:hidden;margin:0 auto}
+.grid6 div{border:1px solid #0005}
+.grid6 .ob{background:repeating-linear-gradient(45deg,#6b7280,#6b7280 6px,#4b5563 6px,#4b5563 12px)}
+.grid6 .tg{background:#ffc92855;box-shadow:inset 0 0 0 3px var(--hi)}
+.bot{position:absolute;left:0;top:0;width:16.666%;height:16.666%;display:grid;place-items:center;transition:transform .35s ease}
+.bot i{width:72%;height:72%;background:var(--hi);border:3px solid #2b3038;border-radius:6px;position:relative}
+.bot i::after{content:"";position:absolute;left:50%;top:-2px;transform:translateX(-50%);border:7px solid transparent;border-bottom:10px solid #d62839;border-top:0}
+.bot.bonk i{background:var(--bad)}
+.prg{display:flex;flex-wrap:wrap;gap:4px;min-height:36px;margin:8px 0}
+.prg span{background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:14px}
+.prg span.on{background:var(--hi);color:#1b1500}
+.card3{border:2px solid var(--line);border-radius:12px;padding:16px;background:var(--pan);font-size:18px;font-weight:700;min-height:90px;display:grid;place-items:center;text-align:center}
+.big{font:700 clamp(40px,8vw,60px)/1 "Chakra Petch";margin:8px 0}
+.stars{font-size:40px;letter-spacing:6px;color:var(--hi)}
+.cert{border:3px solid var(--hi);border-radius:14px;padding:24px;text-align:center;background:var(--soft);margin:14px 0}
+.cert .nm{font:700 clamp(26px,5vw,38px)/1.1 "Chakra Petch";margin:8px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--soft)}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+a.vc{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#11151b;color:#fff;text-decoration:none;min-height:64px;border:2px solid transparent}
+a.vc:hover,a.vc:focus-visible{border-color:var(--hi)}
+a.vc b{display:block}a.vc small{display:block;color:#b8c2cf;font-size:14px}
+.pl{flex:none;width:48px;height:34px;border-radius:9px;background:#e11d2a;position:relative}
+.pl::after{content:"";position:absolute;left:19px;top:9px;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.vids{display:grid;gap:8px}
+textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--pan);color:inherit;margin-top:4px}
+label.cb{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer}
+label.cb input{width:22px;height:22px;flex:none;accent-color:var(--blue);margin-top:1px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.tools .chip{min-height:40px;padding:6px 12px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.pad{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.hs{cursor:pointer}.hs:focus-visible circle{stroke:#1857d6;stroke-width:4}
+figure.ph{margin:4px 0 12px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure.ph img{display:block;margin:0 auto;width:100%;height:auto;max-height:320px;object-fit:contain;background:#fff}
+figure.ph figcaption{font-size:13px;line-height:1.4;color:var(--mut);padding:7px 10px;background:var(--soft);border-top:1px solid var(--line)}
+figure.ph figcaption i{font-style:normal;opacity:.8}
+.ph2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;margin:4px 0 12px}.ph2 figure.ph{margin:0}
+@media(max-width:520px){.ph2{grid-template-columns:minmax(0,1fr)}}
+a.vc.go{background:var(--band)}a.vc.go small{color:#dbe6ff}.vc.go .pl{background:var(--hi)}.vc.go .pl::after{border-left-color:#1b1500}
+.lk{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft);border:1px dashed var(--line);font-size:14px;color:var(--mut)}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;margin:8px 0 12px;font-size:15px}
+.keys kbd{justify-self:start}
+ol.steps{margin:6px 0 12px;padding-left:22px}ol.steps li{margin:5px 0}
+pre.sh{background:#11151b;color:#e6edf3}
+.conf{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
+.conf i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(460px) rotate(600deg);opacity:0}}
+footer a{color:inherit}
+#cw{display:flex;flex-wrap:wrap;gap:10px}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+footer{padding:8px max(5vw,16px) 32px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Rookie Robot Bootcamp</h1><p>Drive to each station. Learn it, try it in a simulator, then lock it in. Start at station 1 and work your way around the field.</p></div>
+  <div class="chips"><span class="xp r" id="rk">Recruit</span><span class="xp" id="xp">0 XP</span></div>
+</header>
+<main>
+  <section class="stage" aria-label="Practice field">
+    <div class="fig" id="fig"><canvas id="cv" tabindex="0" aria-label="Field map. Drive with arrow keys or WASD; press E or Enter at a station, or tap a station."></canvas>
+      <div class="prompt" id="pr" hidden></div></div>
+    <p class="help"><kbd>W A S D</kbd> / arrows to drive · <kbd>E</kbd> or <kbd>Enter</kbd> to enter a station · or just tap one</p>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>Your progress</h2>
+      <div class="bar"><i id="pb" style="width:0"></i></div>
+      <p class="meta" id="pm"></p><p class="lk" id="lk"></p>
+      <ul class="list" id="sl"></ul>
+      <div class="row"><button class="btn alt" id="nb">Open notebook</button><span id="cw"></span></div>
+    </div>
+    <div class="card">
+      <h2>How it works</h2>
+      <p class="meta" style="margin:0">Each station mixes <b>lessons</b>, a hands-on <b>simulator</b> and <b>quick checks</b>. A wrong answer gets a hint, then a bigger hint, and after three tries the game shows you how, so nobody gets stuck. Close-enough numbers count. Fewer misses earn more stars. Everything you read is saved to your notebook, and progress is saved in this browser.</p>
+      <div class="row"><button class="btn alt" id="rs">Reset progress</button></div>
+    </div>
+  </aside>
+</main>
+<footer><p style="margin:0 0 6px">Unofficial team training game, not endorsed by <i>FIRST</i>. Video and simulator links open in a new tab. Match timings follow the 2026–27 BIOBUZZ Competition Manual; rules, size limits and timings can change each season, so always check the current manual and team updates.</p><p style="margin:0">Photos from <a href="https://gm0.org" target="_blank" rel="noopener">Game Manual 0</a> (CC BY-NC 2.0) and <a href="https://ftc-docs.firstinspires.org" target="_blank" rel="noopener">FTC Docs</a> (© 2022 FIRST Tech Challenge, BSD 3-Clause). <button class="linkbtn" id="pc">Photo credits and licences</button></p></footer>
+
+<div class="ov" id="ov" hidden><div class="pan" role="dialog" aria-modal="true" aria-labelledby="dt" id="pan">
+  <button class="x" id="dx" aria-label="Close">×</button><div id="db"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KW=/\b(public|class|extends|void|double|while|private|new|if|else|return|final|int)\b/g;
+function code(t){return '<pre>'+t.split('\n').map(l=>{const i=l.indexOf('//');let a=i<0?l:l.slice(0,i),c=i<0?'':l.slice(i);a=esc(a).replace(/(&quot;.*?&quot;)/g,'<span class="s">$1</span>').replace(KW,'<span class="k">$1</span>');return a+(c?'<span class="c">'+esc(c)+'</span>':'')}).join('\n')+'</pre>'}
+function vcard(t,u,d){return `<a class="vc" href="${u}" target="_blank" rel="noopener"><span class="pl" aria-hidden="true"></span><span><b>${t}</b><small>${d}</small></span></a>`}
+const IMG={"battery":[230,230],"belt-pulley":[480,480],"biobuzz-cell-apriltags":[669,383],"cad-drive-pod":[760,379],"calipers":[760,229],"control-hub":[560,560],"decode-field":[648,404],"driver-hub":[520,520],"fdm-printer":[600,338],"flush-cutters":[560,359],"gear-mesh":[760,428],"hex-keys":[560,422],"infill":[720,302],"layer-lines":[720,398],"mecanum-drive-731":[760,397],"mecanum-wheel":[520,346],"odometry-8802":[640,480],"power-switch":[207,207],"powerpole":[480,347],"printed-parts":[500,281],"rigging":[600,363],"slides-8417":[760,428],"slides-8680":[760,507],"tpu-rollers":[731,490],"turret-12518":[560,558],"two-hubs":[600,570],"woodie-flowers":[275,183],"worlds-field":[600,215]};
+const GM='<i>Image: Game Manual 0, CC BY-NC 2.0</i>',FD='<i>Image: FTC Docs © FIRST Tech Challenge, BSD 3-Clause</i>';
+function pic(f,alt,cap,mw){const d=IMG[f]||[4,3];return `<figure class="ph"><img src="img/${f}.webp" width="${d[0]}" height="${d[1]}" alt="${esc(alt)}" loading="lazy" decoding="async"${mw?` style="max-width:min(100%,${mw}px)"`:''}><figcaption>${cap}</figcaption></figure>`}
+const pics=(...a)=>`<div class="ph2">${a.join('')}</div>`;
+function lcard(t,u,d){return `<a class="vc go" href="${u}" target="_blank" rel="noopener"><span class="pl" aria-hidden="true"></span><span><b>${t}</b><small>${d}</small></span></a>`}
+function drawSketch(cv,st,guide){const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const d=devicePixelRatio||1;if(cv.width!=Math.round(W*d)||cv.height!=Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ c.strokeStyle='#e5e9ef';c.lineWidth=1;for(let x=0;x<W;x+=20){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=20){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ if(guide){const b=H*.78;c.strokeStyle='#ff7a1a';c.lineWidth=2;c.setLineDash([8,6]);c.strokeRect((W-b)/2,(H-b)/2,b,b);c.setLineDash([]);c.fillStyle='#ff7a1a';c.font='12px system-ui';c.fillText('18 in start box',(W-b)/2+6,(H-b)/2+16)}
+ for(const s of st){if(s.t){c.fillStyle=s.c||'#14181e';c.font='700 14px system-ui';c.fillText(s.t,s.x*W,s.y*H);continue}c.strokeStyle=s.c=='erase'?'#fff':s.c;c.lineWidth=s.w;c.lineCap='round';c.lineJoin='round';c.beginPath();s.p.forEach((p,i)=>i?c.lineTo(p[0]*W,p[1]*H):c.moveTo(p[0]*W,p[1]*H));if(s.p.length==1)c.lineTo(s.p[0][0]*W+.1,s.p[0][1]*H);c.stroke()}}
+const L=(h,b)=>({k:'l',h,b}), M=(sim,h,b)=>({k:'s',sim,h,b});
+const Q=(q,o,hint,why,x)=>Object.assign({k:'q',t:'mcq',q,o,hint,why},x||{});
+const N=(q,a,tol,u,hint,why)=>({k:'q',t:'num',q,a,tol,u,hint,why});
+const O=(q,o,hint,why)=>({k:'q',t:'ord',q,o,hint,why});
+
+function screwFig(){let th='';for(let x=84;x<300;x+=9)th+=`<line x1="${x}" y1="46" x2="${x+6}" y2="70" stroke="currentColor" opacity=".5"/>`;
+ return `<div class="illo"><svg viewBox="0 0 360 112" role="img" aria-label="Screw with diameter d and length L marked" style="color:var(--ink)"><rect x="40" y="34" width="40" height="48" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="80" y="46" width="222" height="24" fill="none" stroke="currentColor" stroke-width="2"/>${th}<line x1="80" y1="18" x2="302" y2="18" stroke="#1857d6" stroke-width="2"/><line x1="80" y1="12" x2="80" y2="40" stroke="#1857d6"/><line x1="302" y1="12" x2="302" y2="40" stroke="#1857d6"/><text x="191" y="13" font-size="13" text-anchor="middle" fill="#1857d6">L = length, measured under the head</text><line x1="322" y1="46" x2="322" y2="70" stroke="#d62839" stroke-width="3"/><text x="318" y="98" font-size="13" text-anchor="middle" fill="#d62839">d = diameter</text></svg></div>`}
+
+/* ================= CONTENT ================= */
+const S=[
+{id:'history',name:'FTC History & Worlds',sh:'History',col:'#0ea5e9',x:.85,y:.85,steps:[
+ L('Where FTC came from','<p><b>FIRST</b> (For Inspiration and Recognition of Science and Technology) was founded in <b>1989</b> by inventor <b>Dean Kamen</b>. Its big-robot program, FRC, came first. MIT professor <b>Woodie Flowers</b> gave FIRST the phrase <b>Gracious Professionalism</b>.</p><p>FTC began as a pilot in <b>2005</b> called the <b>FIRST Vex Challenge</b>, built with Vex parts. In <b>2007</b> it became the <b>FIRST Tech Challenge</b>, and Quad Quandary (2007–08) was the first game under the new name.</p>'),
+ L('From Vex kits to Control Hubs','<ul><li><b>2005–2007</b>: Vex kits.</li><li><b>From 2008</b>: TETRIX metal parts with LEGO NXT controllers.</li><li><b>2015–16</b>: robots switched to <b>Android phones</b> as the brain, programmed in Java.</li><li><b>2017 on</b>: the REV <b>Expansion Hub</b>, then the <b>Control Hub</b>, which replaced the phone on the robot.</li></ul><p>The tools keep improving, which is why your notebook and team knowledge matter more than any one part.</p>'),
+ L('A new game every September','<p>Every season brings a brand-new game:</p><ul><li>SKYSTONE (2019–20)</li><li>ULTIMATE GOAL (2020–21)</li><li>FREIGHT FRENZY (2021–22)</li><li>POWERPLAY (2022–23)</li><li>CENTERSTAGE (2023–24)</li><li>INTO THE DEEP (2024–25)</li><li>DECODE (2025–26)</li><li><b>BIOBUZZ presented by RTX (2026–27): this season</b></li></ul><p>Each game changes what a winning robot looks like. POWERPLAY and INTO THE DEEP rewarded <b>tall linear slides</b>; ULTIMATE GOAL and DECODE rewarded <b>shooters</b>. In BIOBUZZ, robots gather <b>POLLEN</b> and <b>NECTAR</b> and score them in <b>HIVEs</b> and <b>FLOWERs</b>.</p>'+pic('decode-field','Diagram of the DECODE field with the red and blue alliance areas and X, Y and Z axes','The DECODE (2025–26) field. The 12 ft foam-tile floor stays the same; the game elements on it change every season. '+FD)),
+ L('Kickoff day','<p>Each season starts with a <b>kickoff</b> broadcast: the game reveal animation, a field tour, the new Competition Manual and simple <b>starter bot</b> designs.</p><p>Strong teams don’t start building that day. They read the manual, list every way to score, estimate points per second, and only then sketch robots.</p><p>This season’s game, <b>BIOBUZZ presented by RTX</b>, was revealed at kickoff in September 2026.</p>'),
+ M('kickoff','Watch a kickoff','Watch at least one kickoff video and jot down what you notice, the same way your team will on kickoff day.'),
+ M('sketch','Sketch your robot','Now be the designer. Sketch a top or side view of a robot for this season’s game, BIOBUZZ, or for any game you just watched.'),
+ L('How linear slides work','<p>A <b>linear slide</b> is a set of rails that nest inside each other. Each extra <b>stage</b> adds reach but folds back down, so a robot that starts inside the 18 in cube can still score high.</p><ul><li><b>Rigging</b>: a motor turns a <b>spool</b> that winds string (or a belt) to pull stages out. <b>Continuous</b> rigging extends stages one after another; <b>cascade</b> rigging moves all stages at once, faster but needing more force.</li><li>Gravity or a return string brings them back down.</li><li>Encoders and PID hold the slides at exact heights.</li></ul>'+pics(pic('slides-8680','Robot on the field with REV extrusion slides extended high above it','Team 8680 Kraken-Pinion’s REV slides, fully extended (Rover Ruckus). '+GM),pic('rigging','Two diagrams comparing continuous and cascade slide rigging','Continuous vs cascade rigging. Blue lines are the string; the yellow circle is the spool. '+GM))),
+ L('Shooters, turrets and intakes','<ul><li><b>Intakes</b> use spinning rollers or flexible tubing to pull game pieces off the floor.</li><li>A <b>transfer</b> or <b>indexer</b> passes pieces to the scoring mechanism, one at a time.</li><li><b>Flywheel shooters</b> spin a heavy wheel fast to launch pieces; an adjustable <b>hood</b> sets the angle.</li><li>A <b>turret</b> rotates the shooter, so the drivetrain doesn’t have to aim.</li></ul>'+pic('turret-12518','Robot with a small servo-driven turret on the end of its slides','Team 12518 Almond Robotics’ mini turret on the end of their slides, rotating the scoring mechanism with a servo (Freight Frenzy). '+GM,420)),
+ M('anatomy','Anatomy of a championship-style robot','Tap every numbered marker on both robots to learn what each part does. These are illustrations of common designs, not any one team’s robot.'),
+ M('finals','Watch the World Championship','Watch the best robots in the world, and tick off each detail as you spot it.'),
+ M('compare','Compare with your sketch','Look at your design again with championship eyes.'),
+ Q('When did FTC hold its first season, as the FIRST Vex Challenge pilot?',['2005–06','1989','1992','2015–16'],'FIRST itself started in 1989, and FTC came later.','The pilot ran in 2005–06 and took the FTC name in 2007.'),
+ O('Put these FTC games in order, oldest first.',['POWERPLAY','CENTERSTAGE','INTO THE DEEP','DECODE','BIOBUZZ'],'Check the season years in the “new game” lesson.','2022–23, 2023–24, 2024–25, 2025–26, and BIOBUZZ is this season, 2026–27.'),
+ Q('Why do robots use multi-stage linear slides?',['To reach high goals while still starting inside the 18 in cube','To make the robot heavier','Because motors can’t lift anything','The rules require them'],'Think about the starting size limit.','Stages fold down for the start, then extend to reach.'),
+ Q('In a string-rigged slide, what does the motor turn?',['A spool that winds the string','A flywheel','The field tiles','The battery'],'Something has to pull the string.','The spool winds string to pull the stages out.'),
+ Q('What do strong teams do right after kickoff?',['Read the manual and work out how to score before designing','Rebuild last year’s robot','Wait for the first competition','Buy a new Control Hub'],'Strategy comes before building.','Understand the game first, then design.')]},
+{id:'safety',name:'Shop Safety',sh:'Safety',col:'#f43f5e',x:2.28,y:0.85,steps:[
+ L('Safety glasses, every time','<p>Glasses go on whenever you are in the build space or the pits, not just when <i>you</i> are drilling. Screws, zip-tie ends and springs fly without warning.</p><ul><li>Closed-toe shoes.</li><li>Tie back long hair; no dangling lanyards or hoodie strings near tools.</li></ul>'),
+ L('Power off before hands on','<p>A robot can move the moment code starts or a wire gets bumped. <b>Switch power off</b> before wiring or reaching into a mechanism.</p><p>Before running anything, call out <b>“Enabling!”</b> so everyone clears their hands.</p>'),
+ L('Right tool, right way','<ul><li>Cut <b>away</b> from your body and hands.</li><li>Clamp parts before drilling; never hold small parts by hand.</li><li>Soldering iron goes back in its stand, every time.</li><li>Never used a tool before? Ask a mentor to show you first.</li></ul>'+pic('flush-cutters','Red-handled flush cutters','Flush cutters trim zip ties flat, with no sharp stub left behind and no knife needed. '+FD,420)),
+ L('Batteries store a lot of energy','<p>A shorted 12 V robot battery can melt wires in seconds. Never let bare terminals touch metal. Damaged battery or frayed wire? <b>Set it aside, tag it, tell a mentor.</b> Charge only with the team charger.</p>'+pic('battery','A 12 volt robot battery pack with red and black leads','A 12 V robot battery. Small, but it can push enough current to melt a wire. '+FD,230)),
+ M('hazard','Safe or hazard?','Sort each pit scene. You will get the reason either way, and anything you miss comes back around.'),
+ Q('A teammate is about to reach into the intake while the robot is on. You say…',['“Hold on, power it off first.”','Nothing, they probably know what they’re doing','“Hurry before it moves.”','“Let me start the TeleOp so you can watch it.”'],'What could happen if code starts or a wire is bumped?','Power off before hands go in. Speaking up is part of being a good teammate.'),
+ Q('You are programming at a laptop in the shop. Where are your safety glasses?',['On your face: others nearby may be cutting or drilling','In your pocket','On your forehead','Glasses are only for the person using the tool'],'Do flying parts care who is holding the tool?','Anything in the room can send debris flying. Glasses stay on in the build space.')]},
+{id:'metric',name:'Metric Lab',sh:'Metric',col:'#3b82f6',x:3.72,y:0.85,steps:[
+ L('Why metric?','<p>REV and goBILDA parts are designed in <b>millimetres</b>: hole spacing, shaft sizes, screw sizes. Metric math is easy because everything steps by 10s:</p><ul><li>10 mm = 1 cm</li><li>100 cm = 1 m, so <b>1 m = 1000 mm</b></li></ul>'+pic('hex-keys','An inch hex key set beside a metric hex key set','Inch and metric hex keys look almost the same. Grab the wrong set and you strip the screw head. '+FD,440)),
+ L('The inch bridge','<p>FTC fields are still sized in inches, so you need one magic number: <b>1 inch = 2.54 cm = 25.4 mm</b>.</p><p><b>Memory trick:</b> 254 is the team number of <b>The Cheesy Poofs</b>, a famous <i>FIRST</i> Robotics Competition team from San Jose, California. Remember Team 254 and you remember 2.54 cm and 25.4 mm.</p><ul><li>Field tile: 24 in ≈ 610 mm</li><li>Starting size limit: 18 in ≈ 457 mm</li><li>Field side: 12 ft = 144 in ≈ 3.66 m</li></ul><p>Inches → mm: multiply by 25.4. mm → inches: divide by 25.4.</p><p>Quick check in your head: <b>1 in ≈ 25 mm</b>, so 2 in ≈ 50 mm. Close is fine for estimates; use 25.4 when you design a part.</p>'),
+ L('Reading calipers','<p>Calipers measure small parts precisely. Close the jaws gently on the part until they just touch, then read the scale. Digital calipers show the number directly; make sure they are set to <b>mm</b> and zeroed with the jaws closed.</p>'+pic('calipers','Digital calipers with a numeric display','Digital calipers. Zero them with the jaws closed and check the display shows mm. '+FD)),
+ M('caliper','Measure three parts','Slide the jaw closed on each part, read the measurement, and identify what it is.'),
+ L('Reading screw names',screwFig()+'<p>Metric screws are named <b>M + diameter × length</b>. An <b>M4×16</b> is 4 mm thick and 16 mm long. REV kits use <b>M3</b> screws; goBILDA uses <b>M4</b> on an 8 mm hole grid. Mixing them up means a screw that falls through or won’t fit.</p>'),
+ N('Convert 2 inches to millimetres.',50.8,.15,'mm','Multiply inches by 25.4. (Think Team 254, The Cheesy Poofs.)','2 × 25.4 = 50.8 mm.'),
+ O('Put these lengths in order from shortest to longest.',['5 mm hex shaft','1 inch','3 cm','0.1 m'],'Convert each one to mm first: 1 in = 25.4 mm, 1 cm = 10 mm, 1 m = 1000 mm.','5 mm < 25.4 mm < 30 mm < 100 mm.'),
+ Q('Your team builds with goBILDA channel. Which screws do you grab?',['M4','M3','#8-32','1/4-20'],'goBILDA’s hole grid and hardware are one size bigger than REV’s.','goBILDA uses M4 hardware; REV uses M3 with its 15 mm extrusion.'),
+ N('Robots must start inside an 18-inch cube. How many millimetres is 18 in?',457.2,1,'mm','18 × 25.4','18 × 25.4 = 457.2 mm. Design a little under that so inspection is easy.')]},
+{id:'cad',name:'CAD Design',sh:'CAD',col:'#06b6d4',x:5.15,y:0.85,steps:[
+ L('Build it in the computer first','<p><b>CAD</b> (Computer-Aided Design) lets you design and test-fit the whole robot before cutting anything. Many FTC teams use <b>Onshape</b>: it runs in a browser and the whole team can edit the same model at once. Fusion and SolidWorks are common too.</p><p>REV and goBILDA publish ready-made models of their parts, so you can drop real hardware into your design.</p>'+pic('cad-drive-pod','CAD render of one side of a drivetrain with wheels between red side plates','One side of a drivetrain modelled in CAD, from Game Manual 0’s “drivetrain in an hour” tutorial. '+GM)),
+ L('Sketch → feature','<p>Every part starts as a flat <b>sketch</b> on a plane: lines, rectangles, circles. Then <b>features</b> make it 3D:</p><ul><li><b>Extrude</b>: push a sketch out to a thickness.</li><li><b>Revolve</b>: spin a sketch around an axis.</li><li><b>Fillet</b>: round off sharp edges.</li><li><b>Hole</b>: add screw holes at standard sizes.</li></ul>'),
+ L('Fully defined sketches','<p><b>Dimensions</b> (48 mm) and <b>constraints</b> (horizontal, coincident, equal) lock your sketch in place. In Onshape, lines that can still move are <b>blue</b>; once everything is locked they turn <b>black</b>.</p><p>Adding two rules that decide the same thing <b>over-defines</b> the sketch and causes an error.</p>'),
+ M('cad','Make a spacer plate','Fully define the sketch, then extrude it into a 48 × 24 × 6 mm plate.'),
+ L('Part Studios and assemblies','<p>In Onshape you design parts in a <b>Part Studio</b>, then bring them into an <b>Assembly</b> and connect them with <b>mates</b> to check fit and motion. Catching a collision in CAD costs nothing; catching it after printing costs hours.</p>'),
+ Q('In Onshape, a sketch line is still blue. What does that mean?',['It can still move: the sketch isn’t fully defined','It has an error','It is selected','It will be cut away'],'Think about what turns lines black.','Add dimensions or constraints until everything turns black.'),
+ O('Put the CAD workflow in order.',['Sketch the profile','Add dimensions and constraints','Extrude it into 3D','Assemble and check the fit','Export for printing or cutting'],'You can’t extrude what you haven’t sketched, and you check fit before making it.','Sketch → define → feature → assemble → manufacture.'),
+ Q('Which feature turns a circle sketch into a round standoff?',['Extrude','Fillet','Mirror','Mate'],'Which feature pushes a 2D shape out to a thickness?','Extruding a circle gives a cylinder.')]},
+{id:'print',name:'Print Shop',sh:'3D Print',col:'#f97316',x:5.15,y:3,steps:[
+ L('How FDM printing works','<p>Most team printers are <b>FDM</b>: they melt plastic filament through a hot nozzle and stack it in thin layers, one on top of another.</p><p>Workflow: CAD → export STL/3MF → a <b>slicer</b> (Cura, PrusaSlicer, Bambu Studio, OrcaSlicer) turns it into <b>G-code</b> the printer follows.</p>'+pic('fdm-printer','3D printer nozzle laying green filament onto parts on the print bed','An FDM printer building parts one layer at a time. '+FD)),
+ L('Pick the right plastic','<ul><li><b>PLA</b>: easy to print, stiff, can be brittle and softens in a hot car.</li><li><b>PETG</b>: tougher, survives hits better. Great for robot parts.</li><li><b>TPU</b>: rubbery and flexible. Intake rollers, bumpers, grippy pads.</li></ul>'+pic('tpu-rollers','Blue flexible TPU intake rollers mounted on a robot','Blue TPU intake rollers on a competition robot. '+FD)),
+ L('The settings that matter','<ul><li><b>Layer height</b>: 0.2 mm is the usual default. Thinner looks smoother but takes longer.</li><li><b>Walls</b> (perimeters): most of a part’s strength lives here.</li><li><b>Infill</b>: the inside pattern. More is stronger but slower.</li><li><b>Orientation</b>: prints are weakest <b>between layers</b>, so orient parts so forces run along the layers.</li></ul>'+pics(pic('infill','Grid of sample prints showing different infill patterns','Infill patterns. Cubic and gyroid are strong in every direction. '+FD),pic('layer-lines','Close-up of printed layer lines at three different layer heights','Layer lines up close. The thicker the layers, the more visible the steps. '+FD))),
+ M('slicer','Run the print shop','Three teammates need parts. Tune the slicer to meet each job’s requirements, then send it to the printer.'),
+ L('Design for printing','<p>Printed holes come out a little small. Leave about <b>0.2 mm clearance</b> (a 4.2 mm hole for an M4 screw). Overhangs steeper than about 45° need <b>supports</b>. Always do a quick test print before printing the big final part.</p>'+pic('printed-parts','Black 3D-printed robot plates and green brackets on a printer bed','Printed robot parts fresh off the bed. '+FD)),
+ Q('You need a squishy, grippy intake roller. Which filament?',['TPU','PLA','PETG','Wood-fill PLA'],'Which one is rubbery?','TPU flexes and grips game pieces.'),
+ Q('A hole modelled at exactly 4.0 mm is too tight for an M4 screw. Best fix?',['Model it about 4.2 mm and reprint','Print at 100% infill','Switch to TPU','Hammer the screw in'],'Plastic squishes slightly into holes.','Add a little clearance in CAD.'),
+ Q('Switching layer height from 0.2 mm to 0.1 mm will…',['Look smoother but take about twice as long','Print twice as fast','Make the part twice as strong','Use half the filament'],'Half the layer height means how many layers?','About twice as many layers, so about twice the time.')]},
+{id:'wiring',name:'Electronics & Wiring',sh:'Wiring',col:'#eab308',x:3.72,y:3,steps:[
+ L('The Control Hub is the brain','<p>The <b>REV Control Hub</b> runs your code and talks to the Driver Station over Wi-Fi. It has:</p><ul><li><b>4 motor</b> ports and <b>6 servo</b> ports</li><li><b>Digital</b> ports (buttons, touch sensors), <b>analog</b> ports (potentiometers)</li><li><b>I²C</b> ports (color, distance sensors), <b>USB</b> (webcam)</li><li>A built-in <b>IMU</b> that senses which way the robot is facing</li></ul><p>Need more ports? Add an <b>Expansion Hub</b>.</p>'+pic('control-hub','REV Control Hub with ports along its edges','The REV Control Hub. The ports line its edges. '+FD,360)),
+ L('The power path','<p><b>12 V battery → main power switch → Control Hub</b> power input. If you use an Expansion Hub, it gets power from the Control Hub plus a data cable between them.</p><p>The power switch must be easy to reach so anyone can shut the robot off fast.</p>'+pics(pic('power-switch','REV main power switch with XT30 connectors','The REV main power switch. '+FD,207),pic('two-hubs','Two REV Expansion Hubs linked by a power cable and a small data cable','Two REV hubs linked: an XT30 cable shares power and a 3-pin RS-485 cable carries data. '+FD))),
+ M('ports','Wire up the hub','Pick a device, then plug it into the right kind of port.'),
+ L('Connectors and strain relief','<p>Every connection is a place the robot can fail. Many teams replace the battery’s stock connectors with <b>Anderson Powerpole</b> connectors, which hold up better.</p><p><b>Strain relief</b>: zip-tie wires to the frame near each connector, so a tug pulls the frame, not the plug. Keep wires away from moving parts.</p><p>Servo cables: the <b>black (or brown) wire is ground</b>. Line it up with the port’s marking.</p>'+pic('powerpole','Red and black Anderson Powerpole connectors joined together','Anderson Powerpole connectors. '+GM,360)),
+ Q('How many DC motor ports are on one Control Hub?',['4','2','6','8'],'Servos get more ports than motors.','4 motors, 6 servos. Add an Expansion Hub for 4 more motors.'),
+ Q('Your robot reboots every time it hits a wall. Most likely cause?',['A loose power connector with no strain relief','Too much code','A low gamepad battery','Uneven field tiles'],'What happens to a loose plug in a crash?','A momentary disconnect cuts power. Secure and strain-relieve power wiring.'),
+ Q('Which wire on a servo cable is ground?',['Black (or brown)','Red','White (or yellow)','It doesn’t matter'],'Ground is the dark one.','Red is power, white/yellow is signal, black/brown is ground.')]},
+{id:'drive',name:'Drivetrains',sh:'Drivetrain',col:'#22c55e',x:2.28,y:3,steps:[
+ L('Choosing a drivetrain','<ul><li><b>Tank</b> (or skid steer): wheels all point forward. Simple and strong at pushing, but it has to turn to change direction.</li><li><b>Mecanum</b>: the FTC favourite. Angled rollers let it <b>strafe</b> sideways.</li><li><b>Swerve</b>: each wheel steers. Very capable, very complex.</li></ul><p>Most FTC robots use four motors with mecanum wheels.</p>'+pic('mecanum-drive-731','CAD render of a four-wheel mecanum drivetrain with belt-driven wheels','Team 731 Wannabee Strange’s mecanum drivetrain (Rover Ruckus). '+GM)),
+ L('How mecanum works','<p>Each mecanum wheel has rollers at 45°, so each wheel pushes <b>diagonally</b>. Spin the four wheels in different combinations and the diagonal pushes add up to forward, sideways, turning, or any mix.</p>'+pic('mecanum-wheel','Close-up of a mecanum wheel with angled rubber rollers','A mecanum wheel. Every roller sits at 45°. '+GM,380)),
+ M('mecanum','Drive the mecanum chassis','Set each wheel’s power and watch the robot. Complete all three moves.'),
+ L('From sticks to wheels',code(`double y  = -gamepad1.left_stick_y;  // forward
+double x  =  gamepad1.left_stick_x;  // strafe
+double rx =  gamepad1.right_stick_x; // turn
+
+frontLeft.setPower(y + x + rx);
+backLeft.setPower(y - x + rx);
+frontRight.setPower(y - x - rx);
+backRight.setPower(y + x - rx);`)+'<p>Compare that to what you just did: strafing right is <b>FL +, BL −, FR −, BR +</b>.</p>'),
+ L('Motor direction','<p>Motors on the left and right face opposite ways, so the same power spins them opposite directions. In code you reverse one side:</p>'+code('leftFront.setDirection(DcMotor.Direction.REVERSE);')),
+ Q('To strafe right, which wheels spin forward?',['Front-left and back-right','Both left wheels','Both front wheels','All four'],'Look at your simulator settings.','FL and BR forward, FR and BL backward.'),
+ Q('You push the stick forward and the robot spins in circles. Likely cause?',['One side’s motors need to be reversed','The battery is too full','The robot is too light','The gamepad is upside down'],'If both sides get +1 but one side spins backward…','Set one side to REVERSE so both sides drive forward together.')]},
+{id:'mech',name:'Mechanisms & Gears',sh:'Gears',col:'#84cc16',x:0.85,y:3,steps:[
+ L('Common mechanisms','<ul><li><b>Intake</b>: spinning rollers or wheels that pull game pieces in.</li><li><b>Linear slide</b>: extends straight out or up.</li><li><b>Arm</b>: pivots around a joint.</li><li><b>Claw</b>: a servo that grips.</li><li><b>Flywheel/shooter</b>: a fast wheel that launches pieces.</li></ul><p>Look at past seasons’ robots online for ideas.</p>'+pic('slides-8417','Robot with a long horizontal slide made from carbon-fibre tubes','Team 8417 ’Lectric Legends’ horizontal slide: linear bearings on carbon-fibre tubes with 3D-printed mounts (Rover Ruckus). '+GM)),
+ L('Moving power around','<ul><li><b>Gears</b>: compact and precise; shafts must be close together.</li><li><b>Belts and pulleys</b>: quiet, light, good for medium distances.</li><li><b>Chain and sprockets</b>: strong over long distances.</li></ul>'+pic('belt-pulley','Toothed timing belt wrapped around a pulley','A timing belt on a pulley. The teeth stop it slipping. '+GM,360)),
+ L('Gear ratios','<p><b>Ratio = driven teeth ÷ driving teeth.</b></p><ul><li>Small gear drives big gear (20 → 60): 3:1 reduction. ⅓ the speed, <b>3× the torque</b>.</li><li>Big gear drives small gear (60 → 30): speeds up 2×, half the torque.</li></ul><p>Torque is twisting strength. Arms need torque; shooters need speed.</p>'+pic('gear-mesh','A small spur gear meshed with a larger one','A small gear driving a bigger one: a reduction. '+GM,520)),
+ M('gears','Gear lab','Your motor spins at 312 RPM. Pick gears that meet each mission.'),
+ Q('A 30-tooth gear drives a 90-tooth gear. The output turns…',['3× slower with 3× the torque','3× faster with 3× the torque','3× faster with ⅓ the torque','At the same speed'],'Small driving big is a reduction.','90 ÷ 30 = 3:1 reduction.'),
+ Q('Which mechanism extends straight up to reach a high goal?',['Linear slide','Flywheel','Mecanum wheel','Color sensor'],'Which one moves in a straight line?','Slides extend in a line, often pulled by string or belts.'),
+ Q('Why use a belt between two shafts 30 cm apart instead of gears?',['Gears would need to be huge or very many to span that distance','Belts are always stronger','Gears are illegal in FTC','Belts make motors faster'],'Gears have to touch each other.','Belts and chains carry power across distance.')]},
+{id:'code',name:'Code Room',sh:'Code',col:'#a855f7',x:.85,y:5.15,steps:[
+ L('Where code runs','<p>Your code runs on the <b>Control Hub</b>. Drivers pick and start programs on the <b>Driver Station</b> (an Android phone or REV Driver Hub) and drive with gamepads.</p><p>Three ways to program:</p><ul><li><b>Blocks</b>: drag-and-drop, great to start.</li><li><b>OnBot Java</b>: Java typed in a browser.</li><li><b>Android Studio</b>: full Java, what most experienced teams use.</li></ul>'+pic('driver-hub','REV Driver Hub, a small tablet-like device','The REV Driver Hub, one kind of Driver Station. '+FD,320)),
+ L('Anatomy of an OpMode','<p>Each program is an <b>OpMode</b>. <code>@TeleOp</code> puts it in the driver-controlled list; <code>@Autonomous</code> is for the self-driving period.</p>'+code(`@TeleOp(name = "Drive")
+public class Drive extends LinearOpMode {
+  public void runOpMode() {
+    DcMotor left = hardwareMap.get(DcMotor.class, "left");
+    waitForStart();            // INIT stuff above, run stuff below
+    while (opModeIsActive()) { // loops until the driver presses Stop
+      left.setPower(-gamepad1.left_stick_y);
+    }
+  }
+}`)),
+ L('Names and power','<p><code>hardwareMap.get(..., "left")</code> finds the device named <b>“left”</b> in the robot’s configuration on the Driver Station. Names must match exactly.</p><p><code>setPower</code> takes <b>−1.0 to 1.0</b>: full reverse to full forward. Gamepad Y is <b>flipped</b>: pushing the stick up gives −1, which is why you see a minus sign.</p>'),
+ M('tracer','Trace the TeleOp','Move the virtual sticks and watch every variable change. Hit all three driving goals.'),
+ L('Telemetry: your debugging superpower',code(`telemetry.addData("Arm ticks", arm.getCurrentPosition());
+telemetry.update(); // nothing shows until you call this`)+'<p>When something is weird, print it. Guessing is slow; telemetry tells you.</p>'),
+ Q('This OpMode is for driving with gamepads. What fills the blank?',['TeleOp','Autonomous','Override','Disabled'],'Tele-operated means remote controlled.','@TeleOp shows in the driver-controlled list.',{code:'@_____(name = "Drive Practice")'}),
+ Q('Pushing gamepad1’s left stick straight UP makes left_stick_y…',['Negative (toward −1)','Positive (toward +1)','Exactly 0','Jump to 255'],'Remember the minus sign in the drive code.','Y is flipped on gamepads.'),
+ Q('The Driver Station says “unable to find a hardware device with name arm”. Fix?',['Make the name in code match the configuration','Charge the battery','Use a bigger motor','Install Java on the phone'],'Where does hardwareMap look for names?','Check spelling and capitals in both the code and the configuration.')]},
+{id:'sensors',name:'Sensors & Control',sh:'Sensors',col:'#ec4899',x:2.28,y:5.15,steps:[
+ L('Encoders count rotation','<p>Most FTC motors have <b>encoders</b> that count <b>ticks</b> as the shaft turns. If you know ticks per revolution and wheel size, you know distance:</p><p><b>distance per rev = π × wheel diameter</b>. A 96 mm wheel travels about 302 mm per turn.</p>'),
+ L('IMU: which way am I facing?','<p>The Control Hub has a built-in <b>IMU</b> (inertial measurement unit). It reports the robot’s <b>heading</b> (rotation) and tilt, so code can turn to exact angles and drive straight.</p>'),
+ L('Odometry pods','<p>Mecanum wheels slip, so their encoders drift. <b>Odometry pods</b> (also called dead wheels) are small unpowered omni wheels with encoders, sprung against the floor. Two or three pods plus the IMU track the robot’s <b>x, y and heading</b>.</p><p>Path-following libraries like <b>Road Runner</b> and <b>Pedro Pathing</b> use this to drive smooth autonomous paths.</p>'+pic('odometry-8802','An odometry pod: a small omni wheel on a sprung mount under a robot','An odometry pod on team 8802’s robot. '+GM,460)),
+ L('Cameras and AprilTags','<p>With a webcam and the SDK’s <b>VisionPortal</b>, robots can spot <b>AprilTags</b>: square, barcode-like markers. The SDK tells you the tag’s ID and where it is relative to the camera, so the robot can find its place on the field.</p><p>In <b>BIOBUZZ</b>, each HIVE CELL carries a cluster of four AprilTags. Since SDK 12.0, code can treat the whole cluster as one target, which tracks more steadily than a single tag.</p>'+pic('biobuzz-cell-apriltags','CAD drawing of a BIOBUZZ hive cell with a strip of four AprilTags along its base','A BIOBUZZ HIVE CELL’s four-tag AprilTag cluster. '+FD)),
+ L('Feedback control (PID)','<p>Instead of “run the motor for 1 second,” measure the <b>error</b> (target − current position) and set power from it:</p>'+code(`double error = target - arm.getCurrentPosition();
+arm.setPower(kP * error);`)+'<ul><li><b>kP too small</b>: weak push near the target, stops short.</li><li><b>kP too big</b>: overshoots and wobbles.</li><li><b>D</b> (derivative) acts like a brake on fast motion and calms the overshoot.</li></ul>'),
+ M('pid','Tune the lift','Get the slide to 1000 ticks: close to the target without overshooting.'),
+ N('How far does a 96 mm wheel roll in one revolution?',301.6,1.5,'mm','Circumference = π × diameter (π ≈ 3.14).','3.1416 × 96 ≈ 301.6 mm.'),
+ Q('Mecanum wheels slip. What gives better position tracking?',['Odometry pods','Counting seconds','A bigger battery','Faster drive motors'],'Which wheels don’t get driven by a motor?','Unpowered pods roll without slipping.'),
+ Q('Your arm overshoots and bounces. Using P control, you should…',['Lower kP or add some D','Raise kP','Unplug the encoder','Run it for fewer seconds'],'Remember what happened in the simulator.','Less kP pushes more gently; D brakes the motion.')]},
+{id:'match',name:'Match Day',sh:'Match',col:'#6366f1',x:3.72,y:5.15,steps:[
+ L('How a match works','<ul><li>Two <b>alliances</b>, red and blue, with <b>two teams each</b>.</li><li><b>Autonomous: 30 s.</b> Robots run code with no driver input.</li><li><b>Transition: 8 s</b> to pick up controllers.</li><li><b>Driver-Controlled: 2:00.</b> The final stretch is the <b>endgame</b>, often worth bonus points.</li></ul><p class="small">Timings from the 2026–27 BIOBUZZ manual. A new game arrives every September, so check each season’s manual.</p>'),
+ L('The field','<p>The field is <b>12 ft × 12 ft</b>, made of <b>36 foam tiles</b> (24 in each). Alliance areas sit on two sides. Game elements change every season, but the tiles stay, and they make a great unit for planning autonomous paths.</p>'+pic('worlds-field','A competition field at the World Championship, seen over the field wall','A field at the World Championship. '+FD)),
+ M('auto','Program an autonomous','Stack commands to drive the robot to the scoring zone before 30 seconds run out.'),
+ L('Strategy and scouting','<p>Score what you can score <b>reliably</b>; a flashy mechanism that fails is worth zero. <b>Scouting</b> means tracking what other teams can do. It helps you plan with your alliance partner and choose partners for the playoffs, when top-ranked teams pick alliances.</p>'),
+ L('Inspection and the rulebook','<p>Before playing at an event, robots pass <b>inspection</b>: starting size (an <b>18 in cube</b>), safety, and legal parts. The <b>Competition Manual</b> is the rulebook; official <b>Q&amp;A</b> and team updates clarify it during the season.</p>'),
+ O('Put a match day in order.',['Robot passes inspection','Queue for your match','Autonomous (30 s)','Transition: pick up controllers','Driver-Controlled, ending in endgame','Scores are posted'],'Inspection happens before any match. Auto always comes before drivers.','Inspect once, then queue → auto → transition → drive → scores.'),
+ N('The field is 12 ft across, built from 24 in tiles. How many tiles across one side?',6,0,'tiles','12 ft = 144 in.','144 ÷ 24 = 6, so 6 × 6 = 36 tiles.'),
+ Q('Mechanism A scores 3 points every time. Mechanism B scores 8 points but works 1 time in 4. Which earns more per attempt?',['A: 3 points vs about 2 for B','B: 8 points','They’re equal','You can’t tell'],'Expected points = points × chance of success.','8 × ¼ = 2 points on average. Reliable wins.')]},
+{id:'team',name:'Team & Portfolio',sh:'Team',col:'#f59e0b',x:5.15,y:5.15,steps:[
+ L('Gracious Professionalism','<p><b>Gracious Professionalism</b>: compete hard, but treat everyone with respect and kindness. <b>Coopertition</b>: help and learn from other teams even while competing against them. Today’s opponent can be tomorrow’s alliance partner.</p>'+pic('woodie-flowers','Dr. Woodie Flowers on stage in front of fireworks','Dr. Woodie Flowers (1943–2019), the MIT professor who gave <i>FIRST</i> the phrase Gracious Professionalism. '+FD,275)),
+ L('The engineering design process','<p>Robots are built in loops, not in one try:</p><ul><li><b>Define</b> the problem (what must the mechanism do?)</li><li><b>Brainstorm</b> many ideas</li><li><b>Prototype</b> quickly (cardboard counts!)</li><li><b>Test</b> and measure</li><li><b>Iterate</b>: improve and test again</li></ul><p>Write it down as you go. That record becomes your portfolio.</p>'),
+ L('Portfolio and awards','<p>Judges reward more than wins. Your <b>engineering portfolio</b> shows your design process, test data, outreach and team plans. Judges also interview the team. The <b>Inspire Award</b> is the top honour, for an all-around excellent team.</p>'),
+ L('Everyone has a role','<p>Builders, programmers, CAD designers, drive team, scouts, portfolio writers, outreach and fundraising. Most people do several. <b>Outreach</b> (demos, mentoring younger teams, finding sponsors) is a real part of FTC, not an extra.</p>'),
+ O('Put the design process in order.',['Define the problem','Brainstorm ideas','Build a prototype','Test it','Improve and test again'],'You can’t test something you haven’t built.','Define → brainstorm → prototype → test → iterate.'),
+ Q('In the pits, another team is missing a part you have spares of. You…',['Offer them the part','Hide it, they’re competition','Sell it at double price','Only help your alliance partner'],'What does Gracious Professionalism say?','Helping is part of the program.'),
+ Q('A judge asks about the arm, which you didn’t build. Best answer?',['Share what you know and bring in the teammate who built it','Make something up','Say “not my job”','Stay quiet'],'Judges like honest answers and teamwork.','Teams that all know each other’s work impress judges.'),
+ Q('What goes in your engineering portfolio?',['Design process, testing, outreach and team plans','Only photos of the final robot','All your code, printed','Only your match scores'],'Judges want the story of how you got there.','Show problems, ideas, tests, changes and community impact.')]}
+];
+S.forEach((s,i)=>s.n=i+1);
+
+/* ================= BETTER HINTS ================= */
+/* [question start, bigger hint for try 2, optional [[common wrong answer, targeted hint]]] */
+const H2=[
+['When did FTC hold its first','It was called the FIRST Vex Challenge because it used Vex parts. It took the FTC name two years later, in 2007.'],
+['Put these FTC games in order','POWERPLAY was first (2022–23) and BIOBUZZ is this season (2026–27). DECODE was the one just before BIOBUZZ.'],
+['Why do robots use multi-stage','Robots must fit inside an 18 in cube at the start, but some goals are much higher than 18 in.'],
+['In a string-rigged slide','It’s a small drum the string winds around, like a fishing reel.'],
+['What do strong teams do right after','Look back at the “Kickoff day” lesson: what do strong teams read and work out before they sketch?'],
+['A teammate is about to reach','The first rule from “Power off before hands on”. Speaking up keeps fingers safe.'],
+['You are programming at a laptop','Glasses go on whenever you are in the build space, not only when you hold a tool.'],
+['Convert 2 inches','2 × 25.4 is the same as 25.4 + 25.4. (Quick check: 2 × 25 = 50.)',[[0.0787,'That’s 2 ÷ 25.4. Going from inches to millimetres the number gets bigger, so multiply.'],[5.08,'5.08 is the answer in centimetres. Millimetres are 10× smaller, so the number is 10× bigger.'],[27.4,'Looks like you added 2 + 25.4. Multiply instead.'],[25.4,'25.4 mm is one inch. You need two of them.']]],
+['Put these lengths in order','5 mm is the shortest and 0.1 m (100 mm) is the longest. Which is longer: 1 inch (25.4 mm) or 3 cm (30 mm)?'],
+['Your team builds with goBILDA','REV uses M3. goBILDA uses the next metric size up.'],
+['Robots must start inside an 18-inch','18 × 25 = 450, plus 18 × 0.4 = 7.2. Add them together.',[[0.7087,'That’s 18 ÷ 25.4. Inches to millimetres: multiply.'],[45.72,'45.72 is the answer in centimetres. Multiply by 10 for millimetres.'],[43.4,'Looks like you added 18 + 25.4. Multiply instead.'],[1.5,'1.5 is the answer in feet. The question wants millimetres.']]],
+['In Onshape, a sketch line is still blue','Blue means “not locked yet”. Black means fully defined.'],
+['Put the CAD workflow in order','It starts with a flat 2D sketch and ends with making the real part.'],
+['Which feature turns a circle','It’s the feature you used to turn the spacer sketch into a 6 mm plate.'],
+['You need a squishy','It’s the flexible plastic from “Pick the right plastic”, the one used for intake rollers.'],
+['A hole modelled at exactly 4.0 mm','The “Design for printing” lesson says to add about 0.2 mm of clearance.'],
+['Switching layer height','Half the layer height means twice as many layers for the same part. What does that do to the time?'],
+['How many DC motor ports','Servos get 6 ports. Motors get two fewer.'],
+['Your robot reboots every time','A crash shakes everything. Which answer is about a connection coming loose?'],
+['Which wire on a servo cable','Red is power. Ground is the darkest wire.'],
+['To strafe right','It’s a diagonal pair: one front wheel and the back wheel on the opposite side.'],
+['You push the stick forward and the robot spins','See “Motor direction”: motors on opposite sides face opposite ways, so one side must be reversed in code.'],
+['A 30-tooth gear drives','90 ÷ 30 = 3. A reduction trades speed for torque: slower, but stronger.'],
+['Which mechanism extends straight up','The nesting rails from the History station, pulled up by a spool and string.'],
+['Why use a belt between two shafts','Gears only work when their teeth touch. To span 30 cm they’d have to be giant, or you’d need a long line of them.'],
+['This OpMode is for driving','Driver-controlled programs use the annotation that starts with “Tele”.'],
+['Pushing gamepad1’s left stick','Pushing up gives −1. That’s why the drive code says -gamepad1.left_stick_y.'],
+['The Driver Station says','The name in the code must match the name in the robot configuration exactly, letter for letter.'],
+['How far does a 96 mm wheel roll','3.14 × 96 = (3 × 96) + (0.14 × 96) = 288 + 13.4.',[[150.8,'That’s π × radius. The 96 mm is the diameter, so it’s π × 96.'],[603.2,'That’s 2 × π × 96. The 96 mm is already the diameter, so just π × 96.'],[288,'You used π = 3. Use 3.14 for a closer answer.'],[30.57,'That’s 96 ÷ π. Multiply instead: π × 96.'],[99.14,'Looks like you added π + 96. Multiply instead.']]],
+['Mecanum wheels slip','The small, unpowered omni wheels with encoders, sprung against the floor.'],
+['Your arm overshoots','A big kP pushes too hard. Do you want more push or less? And which letter acts like a brake?'],
+['Put a match day in order','Inspection is first and scores are last. Autonomous (30 s) comes before the transition.'],
+['The field is 12 ft across','144 in ÷ 24 in = ?',[[36,'36 is the whole field (6 × 6). The question asks how many across one side.'],[0.5,'Turn feet into inches first: 12 ft = 144 in. Then divide by 24.'],[2,'That’s 24 ÷ 12. Use the same units: 144 in ÷ 24 in.'],[288,'That’s 12 × 24. Divide instead: 144 in ÷ 24 in.']]],
+['Mechanism A scores 3 points','B: 8 points × ¼ chance = 2 points per try on average. Compare that with A’s 3.'],
+['Put the design process in order','It starts by defining the problem and ends by improving and testing again.'],
+['In the pits, another team','Coopertition: help other teams even while you compete against them.'],
+['A judge asks about the arm','The best answer is honest and shows teamwork. Which one does both?'],
+['What goes in your engineering portfolio','The portfolio tells the story of how you got there, not only the result.']];
+S.forEach(s=>s.steps.forEach(st=>{if(st.k!='q')return;const h=H2.find(([p])=>st.q.startsWith(p));if(!h){console.error('Missing bigger hint for: '+st.q);return}st.h2=h[1];if(h[2])st.m=h[2]}));
+/* After 3 misses in a simulator, show exactly how to solve it */
+const HELP={
+hazard:'Ask: could this hurt someone or damage the robot? <b>Safe</b>: glasses on, soldering iron back in its stand, wires zip-tied away from moving parts, calling “Enabling!”. <b>Hazard</b>: touching wiring with the power on, damaged battery wires, hands under a lift, cutting toward yourself, long hair down at the drill press.',
+caliper:'Read the number where the jaws touch the part: <b>5 mm</b> is the REV hex shaft, <b>15 mm</b> is the REV extrusion and <b>4 mm</b> is the M4 screw.',
+cad:'Turn on <b>width</b>, <b>height</b> and <b>corner at origin</b>. Leave the <b>diagonal off</b>: width and height already decide it. Then press <b>Extrude it</b> and slide the depth to <b>6 mm</b>.',
+slicer:'Job 1: material <b>TPU</b>. Job 2: <b>PLA or PETG</b>, 0.20 mm layers, <b>4 walls</b>, <b>40% infill</b>, lying flat. Job 3: <b>0.12 mm</b> layers, any material.',
+ports:'Drive motor → <b>Motor</b>. Claw servo → <b>Servo</b>. Color sensor → <b>I²C</b>. Touch sensor → <b>Digital</b>. Potentiometer → <b>Analog</b>. Webcam → <b>USB</b>. Battery → <b>12 V power in</b>.',
+gears:'Mission 1: <b>40 driving 20</b> (624 RPM). Mission 2: <b>20 driving 60</b> (3× torque). Mission 3: <b>40 driving 30</b> (416 RPM).',
+pid:'Stage 1: set kP to <b>0.0020</b> (anything from 0.0015 to 0.0025 works), then run. Stage 2: set kD to <b>0.0004</b> (0.0003 or more works), then run.',
+auto:'Level 1: <b>Forward ×4</b>, then <b>Strafe right ×4</b> (12 s). Level 2: <b>Forward ×4, Strafe right ×3, Back ×3, Strafe right ×2, Forward ×4</b> (24 s). Press Clear first if your program has old steps.'};
+function stuck(sim){if($('#stk')||cur.r.ok[cur.i])return;const d=document.createElement('div');d.id='stk';d.className='fb n';d.setAttribute('role','status');
+ d.innerHTML=`<b>Stuck? Here’s exactly how</b>${HELP[sim]}<div class="row" style="margin-top:8px"><button class="btn alt" id="skp">Mark done and move on</button></div>`;$('#sm').after(d);
+ $('#skp').onclick=()=>{solve(3);d.querySelector('.row').innerHTML='<span class="small">Marked done. Press Continue when you’re ready, or finish the simulator first.</span>';$('#nx').focus()};
+ d.scrollIntoView({block:'nearest'})}
+
+/* ================= SIMULATORS ================= */
+const SIMS={
+kickoff(el,done){
+ const V=[['BIOBUZZ presented by RTX: StarterBots (2026–27)','https://www.youtube.com/watch?v=HQwDTDON5I4','This season’s simple starter robots. A quick way to see how the game is scored.'],['Find the BIOBUZZ kickoff broadcast','https://www.youtube.com/results?search_query=FIRST+Tech+Challenge+BIOBUZZ+kickoff','A YouTube search for this season’s game reveal and field tour.'],['DECODE full kickoff broadcast (2025–26)','https://www.youtube.com/watch?v=tRlcAwgMx5Q','Last season: field tour, rules highlights and starter bots.'],['DECODE game reveal (2025–26)','https://www.youtube.com/watch?v=LCqWA6gSCXA','The kind of reveal animation that opens every season.'],['INTO THE DEEP kickoff broadcast (2024–25)','https://www.youtube.com/watch?v=gy6nh_1mA18','Two seasons back. Notice how different the robots needed to be.']];
+ const N=P.notes||(P.notes={}),qs=[['score','How do robots score points?'],['most','What looks worth the most points?'],['end','What happens in the endgame?']];
+ el.innerHTML=`<div class="vids">${V.map(v=>vcard(...v)).join('')}</div><p class="small">Videos open YouTube in a new tab; they can’t play inside this page. Want every rule? <a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">Read the current Competition Manual</a>.</p><h3 class="disp" style="font-size:19px;margin:16px 0 8px">Your kickoff notes</h3>${qs.map(([k,q])=>`<label class="ctl">${q}<textarea data-k="${k}" rows="2">${esc(N[k]||'')}</textarea></label>`).join('')}<label class="cb"><input type="checkbox" id="kw" ${N.watched?'checked':''}> I watched at least one kickoff video</label><div class="row"><button class="btn" id="ks">Save notes</button></div><div id="kf"></div>`;
+ const q=s=>el.querySelector(s);
+ el.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{N[t.dataset.k]=t.value;save()});q('#kw').onchange=e=>{N.watched=e.target.checked;save()};
+ q('#ks').onclick=()=>{const filled=qs.filter(([k])=>(N[k]||'').trim().length>=5).length;if(!N.watched||filled<2){q('#kf').innerHTML=`<div class="fb n"><b>Almost</b>${!N.watched?'Watch a video and tick the box. ':''}${filled<2?'Answer at least two of the questions in a few words.':''}</div>`;return}q('#kf').innerHTML='<div class="fb y"><b>Notes saved to your notebook</b>That’s exactly what your team does on kickoff day: understand the game before designing.</div>';done()};
+},
+sketch(el,done){
+ const CL=['Drivetrain (wheels and motors)','Intake: how it picks up game pieces','Scoring mechanism: slides, arm, shooter…','Where the Control Hub and battery go','It fits inside the 18 in start box'];
+ let st=Array.isArray(P.sketch)?P.sketch:[],col='#14181e',wd=3,er=false,lab=null,cur=null;const ck=P.sketchCk||(P.sketchCk=[]);
+ el.innerHTML=`<p class="goal">Draw your robot (top or side view) and label its parts. Use the dashed box as your 18 in starting size.</p>
+ <div class="tools">${[['#14181e','Black'],['#1857d6','Blue'],['#d62839','Red'],['#ff7a1a','Orange']].map(([c,n])=>`<button class="sw" data-c="${c}" aria-label="${n} pen" style="background:${c}"></button>`).join('')}<button class="chip" id="ze">Eraser</button><select id="zw" aria-label="Pen size"><option value="2">Thin</option><option value="3" selected>Medium</option><option value="7">Thick</option></select><input type="text" id="zl" placeholder="Label text" maxlength="24" style="width:9em"><button class="chip" id="za">Place label</button><button class="chip" id="zu">Undo</button><button class="chip" id="zc">Clear</button></div>
+ <div class="pad"><canvas id="zk" aria-label="Sketch area"></canvas></div><p class="small" id="zs"></p>
+ <div class="ckl">${CL.map((c,i)=>`<label class="cb"><input type="checkbox" data-i="${i}" ${ck[i]?'checked':''}> ${c}</label>`).join('')}</div><div class="row"><button class="btn" id="zd">Save my design</button></div><div id="zf"></div>`;
+ const q=s=>el.querySelector(s),cv=q('#zk');
+ const redraw=()=>{if(!cv.isConnected){sro.disconnect();return}drawSketch(cv,st,true);q('#zs').textContent=lab?`Tap the sketch to place “${lab}”.`:er?'Eraser on. Drag to erase.':'Drag to draw.'};
+ const sro=new ResizeObserver(redraw);sro.observe(cv);
+ el.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{col=b.dataset.c;er=false;lab=null;redraw()});
+ q('#ze').onclick=()=>{er=!er;lab=null;redraw()};q('#zw').onchange=e=>wd=+e.target.value;
+ q('#za').onclick=()=>{const t=q('#zl').value.trim();if(t){lab=t;redraw()}else q('#zl').focus()};
+ q('#zu').onclick=()=>{st.pop();keep()};q('#zc').onclick=()=>{if(st.length&&q('#zc').dataset.arm){st=[];keep();q('#zc').textContent='Clear';delete q('#zc').dataset.arm}else{q('#zc').dataset.arm=1;q('#zc').textContent='Tap again to clear'}};
+ const pt=e=>{const b=cv.getBoundingClientRect();return[+((e.clientX-b.left)/b.width).toFixed(4),+((e.clientY-b.top)/b.height).toFixed(4)]};
+ function keep(){P.sketch=st;save();redraw()}
+ cv.onpointerdown=e=>{e.preventDefault();const p=pt(e);if(lab){st.push({t:lab,x:p[0],y:p[1],c:col});lab=null;q('#zl').value='';keep();return}cur={c:er?'erase':col,w:er?18:wd,p:[p]};st.push(cur);cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur.p[cur.p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.004){cur.p.push(p);drawSketch(cv,st,true)}};
+ cv.onpointerup=cv.onpointercancel=()=>{if(cur){cur=null;keep()}};
+ el.querySelectorAll('.ckl input').forEach(i=>i.onchange=()=>{ck[+i.dataset.i]=i.checked;save()});
+ q('#zd').onclick=()=>{const n=st.filter(s=>s.p&&s.c!='erase').length,all=CL.every((c,i)=>ck[i]);if(n<5||!all){q('#zf').innerHTML=`<div class="fb n"><b>Keep going</b>${n<5?'Add more to your drawing. ':''}${!all?'Make sure your design covers every item on the checklist, then tick it.':''}</div>`;return}q('#zf').innerHTML='<div class="fb y"><b>Design saved to your notebook</b>Real teams sketch dozens of ideas like this. Next, see how championship robots solved the same problems.</div>';done()};
+},
+anatomy(el,done){
+ const base='<rect x="70" y="228" width="240" height="26" rx="5" fill="#2b3038"/><circle cx="100" cy="258" r="17" fill="#111"/><circle cx="280" cy="258" r="17" fill="#111"/><circle cx="100" cy="258" r="6" fill="#888"/><circle cx="280" cy="258" r="6" fill="#888"/><circle cx="190" cy="266" r="7" fill="#555" stroke="#ffc928" stroke-width="2"/><rect x="95" y="208" width="48" height="20" rx="3" fill="#475569"/><rect x="150" y="204" width="46" height="24" rx="3" fill="#ff7a1a"/><rect x="74" y="190" width="18" height="14" rx="2" fill="#0f172a"/><circle cx="83" cy="197" r="4" fill="#38bdf8"/>';
+ const R={slides:{n:'Slide robot (INTO THE DEEP style)',svg:base+'<rect x="222" y="60" width="30" height="168" fill="#94a3b8"/><rect x="227" y="36" width="20" height="150" fill="#cbd5e1"/><rect x="231" y="16" width="12" height="130" fill="#e2e8f0"/><circle cx="237" cy="214" r="10" fill="#1e293b" stroke="#ffc928" stroke-width="2"/><path d="M237 214 V20" stroke="#ffc928" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="237" y="12" width="48" height="8" rx="3" fill="#ff7a1a"/><path d="M285 8 l18 -2 M285 22 l18 4" stroke="#14181e" stroke-width="5" stroke-linecap="round"/><rect x="308" y="236" width="56" height="8" fill="#94a3b8"/><circle cx="364" cy="250" r="11" fill="#22c55e" stroke="#14532d" stroke-width="2"/>',
+  h:[[160,240,'Mecanum drivetrain','Four motors with mecanum wheels, so drivers can strafe to line up with goals quickly.'],[190,280,'Odometry pod','A small unpowered wheel with an encoder. Autonomous code uses pods to know exactly where the robot is.'],[200,110,'Vertical linear slides','Three nested stages. Folded down, the robot fits the start box; extended, it reaches high baskets and bars.'],[255,200,'Spool, string and motor','A motor winds string onto a spool to pull the stages up. Encoders plus PID hold exact heights.'],[295,36,'Claw on a wrist','A servo claw grips game pieces; a wrist servo rotates them to the right angle for scoring.'],[340,224,'Horizontal extension intake','A second slide reaches forward so the robot can grab pieces without driving closer.'],[172,192,'Control Hub and battery','Mounted low and central. A low center of gravity keeps a tall robot from tipping, and wires stay clear of the slides.'],[66,178,'Camera','A webcam finds AprilTags so the robot can correct its position.']]},
+  shooter:{n:'Shooter robot (DECODE style)',svg:base+'<rect x="116" y="176" width="70" height="12" rx="3" fill="#475569"/><rect x="120" y="96" width="62" height="80" rx="8" fill="#334155"/><circle cx="151" cy="126" r="24" fill="#ff7a1a" stroke="#7c2d12" stroke-width="3"/><circle cx="151" cy="126" r="5" fill="#1b1500"/><path d="M126 96 Q160 70 198 86" stroke="#94a3b8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M318 232 L188 150" stroke="#64748b" stroke-width="16" stroke-linecap="round"/><path d="M318 232 L188 150" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/><circle cx="324" cy="236" r="14" fill="#22c55e" stroke="#14532d" stroke-width="2"/><circle cx="346" cy="222" r="9" fill="#22c55e" stroke="#14532d" stroke-width="2"/><circle cx="238" cy="70" r="8" fill="#a855f7"/><path d="M200 84 Q220 66 230 70" stroke="#a855f7" stroke-dasharray="3 4" fill="none"/>',
+  h:[[160,240,'Mecanum drivetrain','Same idea as the slide robot: strafing makes lining up shots fast.'],[350,250,'Intake rollers','Spinning rollers pull game pieces off the floor and feed them inward.'],[262,176,'Transfer / indexer','Belts or a spinning indexer carry pieces up one at a time, and can sort them by colour.'],[151,154,'Flywheel shooter','A fast, heavy wheel launches each piece. Encoder feedback keeps its speed steady so shots land the same way every time.'],[210,98,'Adjustable hood','Changes the launch angle for near and far shots.'],[110,182,'Turret','Rotates the shooter to aim without turning the whole robot.'],[66,178,'Camera','Spots AprilTags on the field so the robot can aim automatically.'],[172,214,'Control Hub and battery','Low, central and protected. Wiring is zip-tied away from spinning parts.']]}};
+ const seen=new Set();let tab='slides',total=R.slides.h.length+R.shooter.h.length;
+ el.innerHTML=`<p class="goal" id="ag"></p><div class="row" style="margin:0 0 10px" role="tablist">${Object.keys(R).map(k=>`<button class="chip" role="tab" data-t="${k}">${R[k].n}</button>`).join('')}</div><div class="g2"><div class="illo" style="background:var(--pan);margin:0"><svg viewBox="0 0 400 300" id="as" role="img"></svg></div><div id="ai" class="card" style="padding:14px"></div></div>`;
+ const q=s=>el.querySelector(s);
+ function show(i){const h=R[tab].h[i];seen.add(tab+i);q('#ai').innerHTML=`<span class="tag">${i+1} of ${R[tab].h.length}</span><h3 class="disp" style="font-size:20px;margin:8px 0">${h[2]}</h3><p style="margin:0">${h[3]}</p>`;draw();if(seen.size==total){q('#ag').textContent='You know every part. Now watch for them in real matches!';q('#ag').classList.add('win');done()}}
+ function draw(){q('#ag').textContent=seen.size<total?`Parts explored: ${seen.size} of ${total}. Tap the numbered markers on both robots.`:q('#ag').textContent;el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('sel',b.dataset.t==tab));
+  q('#as').setAttribute('aria-label',R[tab].n);q('#as').innerHTML=`<line x1="0" y1="276" x2="400" y2="276" stroke="var(--line)" stroke-width="2"/>${R[tab].svg}`+R[tab].h.map((h,i)=>`<g class="hs" tabindex="0" role="button" aria-label="${i+1}: ${h[2]}" data-i="${i}"><circle cx="${h[0]}" cy="${h[1]}" r="12" fill="${seen.has(tab+i)?'#11804a':'#ffc928'}" stroke="#14181e" stroke-width="2"/><text x="${h[0]}" y="${h[1]+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${seen.has(tab+i)?'#fff':'#14181e'}">${i+1}</text></g>`).join('');
+  q('#as').querySelectorAll('.hs').forEach(g=>{g.onclick=()=>show(+g.dataset.i);g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();show(+g.dataset.i)}}})}
+ el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;q('#ai').innerHTML='<p class="small" style="margin:0">Tap a numbered marker.</p>';draw()});
+ q('#ai').innerHTML='<p class="small" style="margin:0">Tap a numbered marker.</p>';draw();
+},
+finals(el,done){
+ const A=['Robots move on their own for the first 30 s (autonomous)','A robot strafes sideways (mecanum)','An intake pulls game pieces off the floor','A shooter launches pieces into a goal','A turret, or the whole robot, turns to aim','Drive teams calling out plans to each other','Robots finishing an endgame task before time runs out','Teams congratulating each other after the match'];
+ const B=['Vertical slides extending high above the robot','A horizontal slide reaching out to grab pieces','A claw or wrist turning a piece before scoring','Slides dropping back down before the robot drives off'];
+ const N=P.notes||(P.notes={}),sp=N.spot||(N.spot={});
+ const list=(arr,p)=>arr.map((t,i)=>`<label class="cb"><input type="checkbox" data-k="${p}${i}" ${sp[p+i]?'checked':''}> ${t}</label>`).join('');
+ el.innerHTML=`<div class="vids">${vcard('2026 FIRST Championship: FTC Finale (DECODE)','https://www.youtube.com/watch?v=6PZDgfPz14Y','The world finals broadcast from Houston.')}</div>
+ <div class="fb y" style="margin-top:10px"><b>2026 world champions (DECODE)</b>Winning alliance: 30030 Exodus (Austin, Texas), 21087 Velocity (Brăila, Romania) and 11228 OverClucked Bots (Zeeland, Michigan). Finalists: 18270 RoboPlayers, 20265 Heart of RoBots and 7172 Technical Difficulties.</div>
+ <h3 class="disp" style="font-size:19px;margin:16px 0 8px">Spot it: the world finals</h3>${list(A,'a')}
+ <h3 class="disp" style="font-size:19px;margin:18px 0 8px">Bonus: the linear slide era</h3><p class="small" style="margin:0 0 8px">DECODE robots mostly shoot. For slides, watch an INTO THE DEEP (2024–25) high-score run posted by a team.</p><div class="vids">${vcard('FTC Into The Deep WORLD RECORD (team upload)','https://www.youtube.com/watch?v=6nn0Qv8FmtU','INTO THE DEEP robots stacked game pieces with tall slides.')}${vcard('Search: INTO THE DEEP world championship finals','https://www.youtube.com/results?search_query=FTC+INTO+THE+DEEP+world+championship+finals','More slide robots from the 2025 world finals.')}</div>${list(B,'b')}
+ <div class="row"><button class="btn" id="fd">I’ve watched and spotted them</button></div><div id="ff"></div>`;
+ const q=s=>el.querySelector(s);
+ el.querySelectorAll('.cb input').forEach(i=>i.onchange=()=>{sp[i.dataset.k]=i.checked;save()});
+ q('#fd').onclick=()=>{const n=Object.values(sp).filter(Boolean).length;if(n<10){q('#ff').innerHTML=`<div class="fb n"><b>${n} of 12 spotted</b>Keep watching: spot at least 10. Pause and rewatch the fast moments; that’s how scouts study matches.</div>`;return}q('#ff').innerHTML='<div class="fb y"><b>Sharp eyes!</b>Watching matches like a scout, part by part, is how teams get better ideas every season.</div>';done()};
+},
+compare(el,done){
+ const N=P.notes||(P.notes={});
+ el.innerHTML=`<div class="g2"><div class="pad" style="margin:0"><canvas id="cc" aria-label="Your robot sketch"></canvas></div><div><label class="ctl">One idea from the championship robots you’d add to your design:<textarea id="c1" rows="3">${esc(N.add||'')}</textarea></label><label class="ctl">One thing in your sketch you’d change, and why:<textarea id="c2" rows="3">${esc(N.change||'')}</textarea></label></div></div><div class="row"><button class="btn" id="cs">Save reflection</button></div><div id="cf"></div>`;
+ const q=s=>el.querySelector(s),cv=q('#cc');const cro=new ResizeObserver(()=>{if(!cv.isConnected)return cro.disconnect();drawSketch(cv,P.sketch||[],true)});cro.observe(cv);
+ q('#c1').oninput=e=>{N.add=e.target.value;save()};q('#c2').oninput=e=>{N.change=e.target.value;save()};
+ q('#cs').onclick=()=>{if((N.add||'').trim().length<3||(N.change||'').trim().length<3){q('#cf').innerHTML='<div class="fb n"><b>Fill in both boxes</b>A few words each is enough.</div>';return}q('#cf').innerHTML='<div class="fb y"><b>Reflection saved</b>Sketch, study, improve: that loop is the engineering design process. Bring this sketch to bootcamp!</div>';done()};
+},
+hazard(el,done){
+ const C=[['Drilling a hole while wearing safety glasses',1,'Safe. Glasses on is exactly right.'],['Re-plugging a motor wire while the robot is powered on',0,'Hazard. Power off before touching wiring.'],['A battery wire with cracked insulation and copper showing',0,'Hazard. Tag it and tell a mentor; a short can start a fire.'],['Putting the soldering iron back in its stand between joints',1,'Safe. A loose iron burns people and wires.'],['Holding your hand under a lift while testing, “to catch it”',0,'Hazard. Mechanisms can crush fingers. Keep hands clear.'],['Zip-tying loose wires away from moving parts',1,'Safe. Good cable management prevents snags and shorts.'],['Cutting a zip tie by pulling a hobby knife toward your hand',0,'Hazard. Always cut away from yourself; use flush cutters for zip ties.'],['Calling “Enabling!” before running a test',1,'Safe. Everyone gets a chance to pull their hands back.'],['Long hair down while using the drill press',0,'Hazard. Hair can get caught. Tie it back.']];
+ let deck=C.map((c,i)=>i),got=0;
+ el.innerHTML=`<p class="goal" id="hg"></p><div class="card3" id="hc"></div><div class="row"><button class="btn" data-v="1" style="background:var(--ok);border-color:var(--ok)">Safe</button><button class="btn" data-v="0" style="background:var(--bad);border-color:var(--bad)">Hazard</button></div><div id="hf"></div>`;
+ const g=el.querySelector('#hg'),c=el.querySelector('#hc'),f=el.querySelector('#hf');
+ const show=()=>{g.textContent=`Sorted ${got} of ${C.length}`;if(!deck.length){g.textContent='All sorted. Nice eye for safety!';g.classList.add('win');el.querySelectorAll('.row .btn').forEach(b=>b.disabled=true);c.textContent='✓';done();return}c.textContent=C[deck[0]][0]};
+ el.querySelectorAll('.row .btn').forEach(b=>b.onclick=()=>{if(!deck.length)return;const i=deck.shift(),ok=+b.dataset.v==C[i][1];if(ok)got++;else{deck.push(i);miss()}f.innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${ok?'Correct':'Not quite, this one comes back later'}</b>${esc(C[i][2])}</div>`;show()});
+ show();
+},
+caliper(el,done){
+ const parts=[{w:5,n:'REV 5 mm hex shaft (across the flats)'},{w:15,n:'REV 15 mm extrusion'},{w:4,n:'M4 screw thread'}];
+ let k=0;
+ el.innerHTML=`<p class="goal" id="cg"></p><div class="illo" style="background:var(--pan)"><svg viewBox="0 0 420 150" id="cs" role="img" aria-label="Caliper"></svg></div><label class="ctl" style="display:block">Slide the jaw: <output id="co"></output><input type="range" id="cr" step="0.5" max="45"></label><div class="big" id="cb" style="font-size:36px"></div><div id="cq"></div>`;
+ const q=s=>el.querySelector(s),X=60,P=7;
+ function draw(v,w){let t='';for(let i=0;i<=45;i++){const x=X+i*P;t+=`<line x1="${x}" y1="40" x2="${x}" y2="${40-(i%10?(i%5?6:10):16)}" stroke="currentColor"/>`;if(i%10==0)t+=`<text x="${x}" y="16" font-size="11" text-anchor="middle" fill="currentColor">${i}</text>`}
+  q('#cs').innerHTML=`<g style="color:var(--ink)"><rect x="${X-20}" y="40" width="350" height="22" rx="3" fill="#9aa4b1"/>${t}<rect x="${X-20}" y="40" width="20" height="90" fill="#6b7280"/><rect x="${X}" y="76" width="${w*P}" height="38" rx="3" fill="#1857d6"/><g transform="translate(${X+v*P},0)"><rect x="0" y="34" width="20" height="96" fill="#4b5563"/><rect x="0" y="34" width="60" height="34" rx="4" fill="#4b5563"/><rect x="24" y="40" width="32" height="20" rx="2" fill="#0f172a"/><text x="40" y="54" font-size="11" text-anchor="middle" fill="#7CFFB2">${v.toFixed(1)}</text></g></g>`}
+ function load(){const p=parts[k],r=q('#cr');r.min=p.w;r.value=40;q('#cg').textContent=`Part ${k+1} of 3: close the jaws until they touch the part.`;q('#cq').innerHTML='';upd()}
+ function upd(){const p=parts[k],v=+q('#cr').value;q('#co').textContent=v.toFixed(1)+' mm';draw(v,p.w);const touch=v<=p.w;q('#cb').textContent=v.toFixed(1)+' mm = '+(v/25.4).toFixed(3)+' in';
+  if(touch&&!q('#cq').innerHTML){q('#cq').innerHTML=`<p class="q">Jaws touching at ${p.w} mm. Which part is this?</p><div class="opts">${shuf(parts).map(o=>`<button class="opt" data-w="${o.w}">${esc(o.n)}</button>`).join('')}</div><div id="cf"></div>`;
+   q('#cq').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.w==p.w){b.classList.add('good');q('#cq').querySelectorAll('.opt').forEach(x=>x.disabled=true);q('#cf').innerHTML=`<div class="fb y"><b>Right: ${esc(p.n)}</b>Notice how small that is in inches. That’s why we measure in mm.</div><div class="row"><button class="btn" id="cn">${k<2?'Next part':'Finish'}</button></div>`;q('#cn').onclick=()=>{k++;if(k<3)load();else{q('#cg').textContent='All three measured!';q('#cg').classList.add('win');q('#cq').innerHTML='';q('#cr').disabled=true;done()}}}else{b.classList.add('bad');b.disabled=true;miss();q('#cf').innerHTML=`<div class="fb n"><b>Hint</b>Match the reading: ${p.w} mm.</div>`}})}}
+ q('#cr').oninput=upd;load();
+},
+cad(el,done){
+ const st={w:0,h:0,o:0,d:0};let depth=1,stage=1;
+ el.innerHTML=`<p class="goal" id="kg">Step 1: fully define the sketch. Lines are blue while they can still move.</p><div class="g2"><div class="illo" style="background:var(--pan);margin:0"><svg viewBox="0 0 320 200" id="ks" role="img" aria-label="Sketch"></svg></div><div id="kc"></div></div><div id="kf"></div>`;
+ const q=s=>el.querySelector(s);
+ const B=[['w','Dimension width = 48 mm'],['h','Dimension height = 24 mm'],['o','Corner coincident with origin'],['d','Dimension diagonal = 53.7 mm']];
+ function svg1(){const full=st.w&&st.h&&st.o,over=st.d&&st.w&&st.h,col=over?'#d62839':full?'currentColor':'#3b82f6';const W=st.w?192:150,H=st.h?96:70,x=st.o?40:90,y=st.o?170-H:40;
+  let t=`<g style="color:var(--ink)"><path d="M40 0V200M0 170H320" stroke="currentColor" opacity=".15"/><circle cx="40" cy="170" r="4" fill="#d62839"/><rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${col}" fill-opacity=".08" stroke="${col}" stroke-width="3"/>`;
+  if(st.w)t+=`<text x="${x+W/2}" y="${y-8}" font-size="13" text-anchor="middle" fill="currentColor">48 mm</text>`;if(st.h)t+=`<text x="${x+W+8}" y="${y+H/2+4}" font-size="13" fill="currentColor">24</text>`;if(st.d)t+=`<line x1="${x}" y1="${y+H}" x2="${x+W}" y2="${y}" stroke="#d62839" stroke-dasharray="4 4"/>`;
+  q('#ks').innerHTML=t+'</g>';
+  const msg=over?'Over-defined! Width and height already decide the diagonal. Remove the diagonal.':full?'Fully defined ✓ Every line is black.':'Under-defined: the rectangle can still stretch or slide.';
+  q('#kc').innerHTML=B.map(([k,n])=>`<button class="chip ${st[k]?'sel':''}" data-k="${k}" style="width:100%;margin-bottom:6px">${st[k]?'✓ ':''}${n}</button>`).join('')+`<p class="small" style="color:${over?'var(--bad)':full?'var(--ok)':'var(--mut)'}">${msg}</p>${full&&!over?'<button class="btn" id="kx">Extrude it</button>':''}`;
+  q('#kc').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st[b.dataset.k]^=1;if(b.dataset.k=='d'&&st.d&&st.w&&st.h)miss();svg1()});
+  if(q('#kx'))q('#kx').onclick=()=>{stage=2;svg2()}}
+ function svg2(){q('#kg').textContent='Step 2: extrude the sketch 6 mm thick to make the plate.';const D=depth*5,W=192,H=96,x=40,y=180-H;
+  q('#ks').innerHTML=`<g style="color:var(--ink)"><polygon points="${x},${y} ${x+D},${y-D*.7} ${x+W+D},${y-D*.7} ${x+W},${y}" fill="#06b6d4" fill-opacity=".55" stroke="currentColor"/><polygon points="${x+W},${y} ${x+W+D},${y-D*.7} ${x+W+D},${y+H-D*.7} ${x+W},${y+H}" fill="#0891b2" fill-opacity=".7" stroke="currentColor"/><rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#22d3ee" fill-opacity=".5" stroke="currentColor"/><text x="${x+W/2}" y="${y+H/2+5}" font-size="14" text-anchor="middle" fill="currentColor">48 × 24 × ${depth} mm</text></g>`;
+  q('#kc').innerHTML=`<label class="ctl">Extrude depth <output>${depth} mm</output><input type="range" id="kd" min="1" max="20" value="${depth}"></label><button class="btn" id="kk" ${depth==6?'':'disabled'}>Finish part</button><p class="small">${depth==6?'Perfect, 6 mm.':'Target: 6 mm.'}</p>`;
+  q('#kd').oninput=e=>{depth=+e.target.value;svg2();q('#kd').focus()};
+  q('#kk').onclick=()=>{q('#kg').textContent='Spacer plate modelled! Next you would export it for printing.';q('#kg').classList.add('win');q('#kc').innerHTML='<p class="small">Sketch → constraints → extrude. That’s most of CAD.</p>';done()}}
+ svg1();
+},
+slicer(el,done){
+ const J=[{t:'Intake roller that squishes around game pieces',r:'Flexibility 80+',ok:m=>m.flex>=80,hint:m=>'Rigid plastics won’t squish. Which filament is rubbery?'},
+  {t:'Drivetrain motor mount',r:'Strength 60+ and print time 90 min or less',ok:m=>m.str>=60&&m.time<=90&&m.flex<80,hint:m=>m.flex>=80?'A floppy motor mount won’t hold the motor. Use a rigid material.':m.ori=='up'?'Standing upright, the layers would peel apart. Print it flat.':m.str<60?'Not strong enough. Add walls first: they matter more than infill.':'Too slow! Lower infill or use thicker layers.'},
+  {t:'Team logo keychains for an outreach event',r:'Surface finish 90+',ok:m=>m.fin>=90,hint:m=>'Visible stair-steps come from thick layers. Try a smaller layer height.'}];
+ let j=0;const s={mat:'PLA',lh:.2,walls:2,inf:20,ori:'flat'};
+ el.innerHTML=`<p class="goal" id="jg"></p><div class="g2"><div class="ctl">
+ <label>Material<select id="smat" style="width:100%"><option>PLA</option><option>PETG</option><option>TPU</option></select></label>
+ <label>Layer height<select id="sl2" style="width:100%"><option value=".12">0.12 mm (fine)</option><option value=".2" selected>0.20 mm (standard)</option><option value=".28">0.28 mm (draft)</option></select></label>
+ <label>Walls <output id="ow"></output><input type="range" id="sw" min="1" max="6" value="2"></label>
+ <label>Infill <output id="oi"></output><input type="range" id="si" min="0" max="100" step="5" value="20"></label>
+ <label>Orientation<select id="so" style="width:100%"><option value="flat">Lying flat</option><option value="up">Standing upright</option></select></label></div>
+ <div id="sb"></div></div><div class="row"><button class="btn" id="sg">Send to printer</button></div><div id="sf"></div>`;
+ const q=x=>el.querySelector(x);
+ function model(){const mf={PLA:1,PETG:1.1,TPU:.4}[s.mat];const str=Math.min(100,Math.round((s.walls*12+s.inf*.35)*mf*(s.ori=='flat'?1:.45)));const time=Math.round(90*(.2/s.lh)*(.35+.07*s.walls+.6*s.inf/100)*(s.ori=='up'?1.1:1));return{str,time,fin:{'0.12':95,'0.2':70,'0.28':45}[String(s.lh)],flex:{PLA:10,PETG:25,TPU:95}[s.mat],ori:s.ori}}
+ function upd(){q('#ow').textContent=s.walls;q('#oi').textContent=s.inf+'%';const m=model();
+  const row=(n,v,max,u)=>`<div class="meter"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,v/max*100)}%"></i></div><span>${v}${u}</span></div>`;
+  q('#sb').innerHTML=row('Strength',m.str,100,'')+row('Flexibility',m.flex,100,'')+row('Surface finish',m.fin,100,'')+row('Print time',m.time,240,' min')}
+ function job(){const x=J[j];q('#jg').innerHTML=`Job ${j+1} of 3: ${esc(x.t)}<br><span class="small">Needs: ${esc(x.r)}</span>`}
+ q("#smat").onchange=e=>{s.mat=e.target.value;upd()};q('#sl2').onchange=e=>{s.lh=+e.target.value;upd()};q('#sw').oninput=e=>{s.walls=+e.target.value;upd()};q('#si').oninput=e=>{s.inf=+e.target.value;upd()};q('#so').onchange=e=>{s.ori=e.target.value;upd()};
+ q('#sg').onclick=()=>{const m=model(),x=J[j];if(x.ok(m)){q('#sf').innerHTML=`<div class="fb y"><b>Print succeeded!</b>${['TPU grips and squishes: perfect for intakes.','Walls + sensible infill, printed flat. Strong and on time.','Fine layers make a smooth surface people want to keep.'][j]}</div>`;j++;if(j<3)job();else{q('#jg').textContent='All three jobs printed. You run a great print shop!';q('#jg').classList.add('win');q('#sg').disabled=true;done()}}else{miss();q('#sf').innerHTML=`<div class="fb n"><b>The part failed the requirements</b>${esc(x.hint(m))}</div>`}};
+ job();upd();
+},
+ports(el,done){
+ const D=[['Drive motor','m','Motors plug into motor ports, which also read the encoder.'],['Claw servo','s','Servos plug into servo ports.'],['Color sensor','i','Color and distance sensors talk over I²C.'],['Touch sensor (button)','g','A button is on or off: that’s digital.'],['Potentiometer (angle knob)','a','A potentiometer gives a range of voltages: analog.'],['Webcam','u','Cameras use USB.'],['Battery via power switch','p','Power goes into the 12 V power input.']];
+ const PT=[['m','Motor','0–3'],['s','Servo','0–5'],['i','I²C','buses 0–3'],['g','Digital','0–7'],['a','Analog','0–3'],['u','USB','camera'],['p','12 V power in','XT30']];
+ let sel=null;const placed={};
+ el.innerHTML=`<p class="goal" id="pg"></p><div class="devs" id="pd"></div><div class="ports" id="pp" aria-label="Control Hub ports"></div><div id="pf"></div>`;
+ const q=s=>el.querySelector(s);
+ function draw(){const left=D.filter(d=>!placed[d[0]]);q('#pg').textContent=left.length?(sel?`Now pick a port for: ${sel[0]}`:`Pick a device (${D.length-left.length} of ${D.length} wired)`):'Hub fully wired!';
+  q('#pd').innerHTML=left.map(d=>`<button class="chip ${sel==d?'sel':''}" data-n="${esc(d[0])}">${esc(d[0])}</button>`).join('')||'<span class="small">All devices connected.</span>';
+  q('#pp').innerHTML=PT.map(p=>{const on=D.filter(d=>placed[d[0]]&&d[1]==p[0]).map(d=>d[0]);return `<button class="port ${on.length?'has':''}" data-p="${p[0]}"><b>${p[1]}</b><small>${p[2]}</small>${on.map(n=>`<small>✓ ${esc(n)}</small>`).join('')}</button>`}).join('');
+  q('#pd').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sel=D.find(d=>d[0]==b.dataset.n);draw()});
+  q('#pp').querySelectorAll('.port').forEach(b=>b.onclick=()=>{if(!sel){q('#pf').innerHTML='<div class="fb n"><b>Pick a device first</b>Choose one of the chips above.</div>';return}
+   if(b.dataset.p==sel[1]){placed[sel[0]]=1;q('#pf').innerHTML=`<div class="fb y"><b>Connected: ${esc(sel[0])}</b>${esc(sel[2])}</div>`;sel=null;draw();if(Object.keys(placed).length==D.length){q('#pg').classList.add('win');done()}}
+   else{miss();q('#pf').innerHTML=`<div class="fb n"><b>That port won’t work for a ${esc(sel[0].toLowerCase())}</b>Hint: ${esc(sel[2])}</div>`}})}
+ draw();
+},
+mecanum(el,done){
+ const G=[['Drive straight forward',(f,s,r)=>f>.6&&Math.abs(s)<.1&&Math.abs(r)<.1,'All four wheels pushing the same way…'],['Strafe right (sideways, no turning)',(f,s,r)=>s>.6&&Math.abs(f)<.1&&Math.abs(r)<.1,'Diagonal pairs: front-left and back-right forward, the other two backward.'],['Spin clockwise in place',(f,s,r)=>r>.6&&Math.abs(f)<.1&&Math.abs(s)<.1,'Like a tank turn: left side forward, right side backward.']];
+ let g=0,hold=0;const w={fl:0,fr:0,bl:0,br:0},R={x:130,y:130,a:0};const NM={fl:'Front-left',fr:'Front-right',bl:'Back-left',br:'Back-right'};
+ el.innerHTML=`<p class="goal" id="mg"></p><div class="g2"><canvas id="mc" style="width:100%;max-width:300px;aspect-ratio:1;border-radius:8px;background:#3b4049;justify-self:center"></canvas><div><div class="ctl" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px">${['fl','fr','bl','br'].map(k=>`<label>${NM[k]} <output id="o${k}">0</output><input type="range" min="-1" max="1" step=".5" value="0" data-k="${k}"></label>`).join('')}</div><p class="small" id="mv"></p><div class="row" style="margin-top:4px"><button class="btn alt" id="mz">Stop all</button><button class="btn alt" id="mh">Show hint</button></div></div></div><div id="mf"></div>`;
+ const q=s=>el.querySelector(s),cv=q('#mc'),cx=cv.getContext('2d');
+ el.querySelectorAll('input[type=range]').forEach(i=>i.oninput=()=>{w[i.dataset.k]=+i.value;q('#o'+i.dataset.k).textContent=i.value});
+ q('#mz').onclick=()=>{for(const k in w)w[k]=0;el.querySelectorAll('input[type=range]').forEach(i=>{i.value=0;q('#o'+i.dataset.k).textContent='0'})};
+ const EX=['Set all four wheels to +1.','Front-left +1, front-right −1, back-left −1, back-right +1.','Front-left +1, back-left +1, front-right −1, back-right −1.'];let hc=0,hg=-1;
+ q('#mh').onclick=()=>{if(g>=3)return;if(hg!=g){hg=g;hc=0}hc++;q('#mf').innerHTML=`<div class="fb n"><b>${hc==1?'Hint':'Here’s exactly how'}</b>${esc(G[g][2])}${hc>1?' '+esc(EX[g]):''}</div>`;q('#mh').textContent=hc==1?'Show me exactly':'Show hint'};
+ const goal=()=>{q('#mg').textContent=g<3?`Move ${g+1} of 3: ${G[g][0]}`:'All three moves done. You understand mecanum!';if(g>=3)q('#mg').classList.add('win');q('#mh').textContent='Show hint'};goal();
+ let last=performance.now();
+ function tick(t){if(!el.isConnected)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+  const S=cv.clientWidth||260,d=devicePixelRatio||1;if(cv.width!=Math.round(S*d)||cv.height!=Math.round(S*d)){cv.width=Math.round(S*d);cv.height=Math.round(S*d)}cx.setTransform(d*S/260,0,0,d*S/260,0,0);
+  const f=(w.fl+w.fr+w.bl+w.br)/4,s=(w.fl-w.fr-w.bl+w.br)/4,r=(w.fl-w.fr+w.bl-w.br)/4;
+  q('#mv').textContent=`Forward ${f.toFixed(2)} · Strafe right ${s.toFixed(2)} · Turn ${r.toFixed(2)}`;
+  R.a+=r*2.2*dt;R.x+=(Math.sin(R.a)*f+Math.cos(R.a)*s)*70*dt;R.y+=(-Math.cos(R.a)*f+Math.sin(R.a)*s)*70*dt;R.x=(R.x+260)%260;R.y=(R.y+260)%260;
+  if(g<3&&G[g][1](f,s,r)){hold+=dt;if(hold>.8){g++;hold=0;q('#mf').innerHTML='<div class="fb y"><b>Nailed it!</b>'+(g<3?'Try the next move.':'Forward, strafe and turn are the three building blocks of every mecanum move.')+'</div>';goal();if(g==3)done()}}else hold=0;
+  cx.clearRect(0,0,260,260);cx.strokeStyle='#0005';for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(i*65,0);cx.lineTo(i*65,260);cx.moveTo(0,i*65);cx.lineTo(260,i*65);cx.stroke()}
+  cx.save();cx.translate(R.x,R.y);cx.rotate(R.a);cx.fillStyle='#2b3038';cx.fillRect(-34,-40,68,80);cx.fillStyle='#ffc928';cx.fillRect(-24,-30,48,60);cx.fillStyle='#d62839';cx.beginPath();cx.moveTo(0,-46);cx.lineTo(-8,-34);cx.lineTo(8,-34);cx.fill();
+  for(const[k,sx,sy]of[['fl',-1,-1],['fr',1,-1],['bl',-1,1],['br',1,1]]){const x=sx*42,y=sy*26;cx.fillStyle='#111';cx.fillRect(x-8,y-14,16,28);cx.strokeStyle='#888';cx.lineWidth=1.5;const dg=(k=='fl'||k=='br')?1:-1;for(let i=-1;i<=1;i++){cx.beginPath();cx.moveTo(x-5*dg,y+i*8-4);cx.lineTo(x+5*dg,y+i*8+4);cx.stroke()}
+   const p=w[k];if(p){cx.strokeStyle=p>0?'#3ccf82':'#ff6b7c';cx.lineWidth=3;cx.beginPath();cx.moveTo(x+sx*14,y);cx.lineTo(x+sx*14,y-p*22);cx.stroke();cx.beginPath();cx.moveTo(x+sx*14-5,y-p*22+p*6);cx.lineTo(x+sx*14,y-p*22);cx.lineTo(x+sx*14+5,y-p*22+p*6);cx.stroke()}}
+  cx.restore();requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+},
+gears(el,done){
+ const M=[{t:'Flywheel shooter: output at least 600 RPM',ok:(r,tq)=>r>=600,hint:'To speed up, a BIG driving gear turns a SMALL driven gear.'},{t:'Heavy arm: at least 2.5× the motor’s torque',ok:(r,tq)=>tq>=2.5,hint:'A small driving gear turning a big driven gear multiplies torque.'},{t:'Intake roller: between 400 and 500 RPM',ok:r=>r>=400&&r<=500,hint:'You need a little faster than the motor: try 40 driving 30.'}];
+ const T=[20,30,40,60,80];let m=0,a=20,b=60,ang=0;
+ el.innerHTML=`<p class="goal" id="gg"></p><div class="illo" style="background:var(--pan)"><svg viewBox="0 0 400 200" id="gs" role="img" aria-label="Two meshing gears"></svg></div><div class="g2"><div class="ctl"><label>Driving gear (on motor)<select id="ga" style="width:100%">${T.map(t=>`<option ${t==a?'selected':''}>${t}</option>`).join('')}</select></label><label>Driven gear (on mechanism)<select id="gb" style="width:100%">${T.map(t=>`<option ${t==b?'selected':''}>${t}</option>`).join('')}</select></label></div><div id="gm"></div></div><div class="row"><button class="btn" id="gt">Test it</button></div><div id="gf"></div>`;
+ const q=s=>el.querySelector(s);
+ const gp=(n,r)=>{let p='';const s=Math.PI*2/n;for(let i=0;i<n;i++){const t=i*s;[[0,r-4],[.2,r+4],[.5,r+4],[.7,r-4]].forEach(([f,rr],j)=>p+=(i+j?'L':'M')+(Math.cos(t+f*s)*rr).toFixed(1)+' '+(Math.sin(t+f*s)*rr).toFixed(1))}return p+'Z'};
+ function stats(){const rpm=Math.round(312*a/b),tq=+(b/a).toFixed(2);q('#gm').innerHTML=`<div class="meter"><span>Ratio</span><span></span><span>${(b/a).toFixed(2)}:1</span></div><div class="meter"><span>Output speed</span><div class="bar"><i style="width:${Math.min(100,rpm/1250*100)}%"></i></div><span>${rpm} RPM</span></div><div class="meter"><span>Torque</span><div class="bar"><i style="width:${Math.min(100,tq/4*100)}%"></i></div><span>${tq}×</span></div>`;return{rpm,tq}}
+ function goal(){q('#gg').textContent=m<3?`Mission ${m+1} of 3: ${M[m].t}`:'All missions complete. You can gear anything!';if(m>=3)q('#gg').classList.add('win')}
+ q('#ga').onchange=e=>{a=+e.target.value;stats()};q('#gb').onchange=e=>{b=+e.target.value;stats()};
+ q('#gt').onclick=()=>{const{rpm,tq}=stats();if(M[m].ok(rpm,tq)){q('#gf').innerHTML=`<div class="fb y"><b>Mission complete</b>${a} driving ${b} gives ${rpm} RPM and ${tq}× torque.</div>`;m++;goal();if(m==3){q('#gt').disabled=true;done()}}else{miss();q('#gf').innerHTML=`<div class="fb n"><b>Not yet: ${rpm} RPM, ${tq}× torque</b>${esc(M[m].hint)}</div>`}};
+ goal();stats();let last=performance.now();
+ function tick(t){if(!el.isConnected)return;ang+=(t-last)/1000*1.2;last=t;const r1=a*1.05,r2=b*1.05,L=200-(r1+r2),c1=L+r1,c2=c1+r1+r2;
+  q('#gs').innerHTML=`<g transform="translate(${c1},100) rotate(${ang*57.3})"><path d="${gp(a,r1)}" fill="#ff7a1a" stroke="#7c2d12"/><circle r="5" fill="#1b1500"/></g><g transform="translate(${c2},100) rotate(${-ang*57.3*a/b+180/b})"><path d="${gp(b,r2)}" fill="#84cc16" stroke="#365314"/><circle r="5" fill="#1b1500"/><line x1="0" y1="0" x2="${r2*.7}" y2="0" stroke="#1b1500" stroke-width="3"/></g><text x="${c1}" y="196" text-anchor="middle" font-size="12" fill="var(--mut)">motor (${a}T)</text><text x="${c2}" y="196" text-anchor="middle" font-size="12" fill="var(--mut)">output (${b}T)</text>`;requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+},
+tracer(el,done){
+ const G=[['Full speed forward (both powers = 1.00)',(l,r)=>l>=.99&&r>=.99],['Spin right in place (left 1.00, right −1.00)',(l,r)=>l>=.99&&r<=-.99],['Gentle left curve: both forward, right side faster',(l,r)=>l>0&&r>l+.2]];
+ let g=0,ly=0,rx=0;const cl=v=>Math.max(-1,Math.min(1,v));
+ el.innerHTML=`<p class="goal" id="tg"></p><div class="g2"><div class="ctl"><label>Left stick Y <output id="oy"></output><input type="range" id="ty" min="-1" max="1" step=".25" value="0"></label><p class="small" style="margin-top:-6px">⬅ pushed up (−1) · pulled down (+1) ➡</p><label>Right stick X <output id="ox"></output><input type="range" id="tx" min="-1" max="1" step=".25" value="0"></label><p class="small" style="margin-top:-6px">⬅ left (−1) · right (+1) ➡</p><div class="row" style="margin-top:4px"><button class="btn alt" id="th">Show hint</button></div></div><div id="tv"></div></div><div id="tc"></div><div id="tf"></div>`;
+ const TH=[['Pushing the stick up gives −1, and the minus sign in the code flips it to +1.','Set left stick Y to −1 and right stick X to 0.'],['Turn adds to the left motor and subtracts from the right.','Set left stick Y to 0 and right stick X to +1.'],['Push the stick up a little and turn a little left, so the right side gets more power.','Set left stick Y to −0.5 and right stick X to −0.25.']];let thc=0,thg=-1;
+ const q=s=>el.querySelector(s);
+ function upd(){const dr=-ly,tu=rx,l=dr+tu,r=dr-tu,L=cl(l),R=cl(r);q('#oy').textContent=ly.toFixed(2);q('#ox').textContent=rx.toFixed(2);
+  const v=x=>`<span class="v">${x.toFixed(2)}</span>`;
+  q('#tc').innerHTML='<pre>'+`<span class="k">double</span> drive = -gamepad1.left_stick_y;  <span class="c">// ${v(dr)}</span>\n<span class="k">double</span> turn  =  gamepad1.right_stick_x; <span class="c">// ${v(tu)}</span>\nleftMotor.setPower(drive + turn);  <span class="c">// ${v(l)}${l!=L?' → clipped to '+L.toFixed(2):''}</span>\nrightMotor.setPower(drive - turn); <span class="c">// ${v(r)}${r!=R?' → clipped to '+R.toFixed(2):''}</span>`+'</pre>';
+  const arrow=(x,p)=>p?`<line x1="${x}" y1="70" x2="${x}" y2="${70-p*45}" stroke="${p>0?'#3ccf82':'#ff6b7c'}" stroke-width="5" stroke-linecap="round"/><path d="M${x-7} ${70-p*45+p*9}L${x} ${70-p*45}L${x+7} ${70-p*45+p*9}" stroke="${p>0?'#3ccf82':'#ff6b7c'}" stroke-width="4" fill="none"/>`:'';
+  q('#tv').innerHTML=`<svg viewBox="0 0 200 140" style="width:100%;max-width:260px;display:block;margin:auto" role="img" aria-label="Robot wheel powers"><rect x="60" y="30" width="80" height="80" rx="8" fill="#ffc928" stroke="#2b3038" stroke-width="4"/><rect x="42" y="45" width="16" height="50" rx="3" fill="#111"/><rect x="142" y="45" width="16" height="50" rx="3" fill="#111"/>${arrow(26,L)}${arrow(174,R)}<text x="26" y="134" font-size="12" text-anchor="middle" fill="var(--mut)">L ${L.toFixed(2)}</text><text x="174" y="134" font-size="12" text-anchor="middle" fill="var(--mut)">R ${R.toFixed(2)}</text></svg>`;
+  if(g<3&&G[g][1](L,R)){g++;q('#th').textContent='Show hint';q('#tf').innerHTML='<div class="fb y"><b>Goal reached!</b>'+['Stick pushed UP gives −1, and the minus sign flips it to +1.','Turn adds to one side and subtracts from the other.','A small turn value slows one side, so the robot arcs.'][g-1]+'</div>';if(g==3)done()}
+  q('#tg').textContent=g<3?`Goal ${g+1} of 3: ${G[g][0]}`:'All goals reached. You can read drive code!';if(g>=3)q('#tg').classList.add('win')}
+ q('#th').onclick=()=>{if(g>=3)return;if(thg!=g){thg=g;thc=0}thc++;q('#tf').innerHTML=`<div class="fb n"><b>${thc==1?'Hint':'Here’s exactly how'}</b>${esc(TH[g][0])}${thc>1?' '+esc(TH[g][1]):''}</div>`;q('#th').textContent=thc==1?'Show me exactly':'Show hint'};
+ q('#ty').oninput=e=>{ly=+e.target.value;upd()};q('#tx').oninput=e=>{rx=+e.target.value;upd()};upd();
+},
+pid(el,done){
+ let stage=1,kP=.0005,kD=0,anim=0;
+ el.innerHTML=`<p class="goal" id="kg"></p><canvas id="kc" style="width:100%;height:220px;display:block;background:var(--pan);border-radius:8px"></canvas><div class="g2" style="margin-top:10px"><div class="ctl"><label>kP <output id="okp"></output><input type="range" id="kp" min=".0005" max=".01" step=".0005" value=".0005"></label><label>kD <output id="okd"></output><input type="range" id="kd" min="0" max=".0005" step=".0001" value="0" disabled></label></div><div><button class="btn" id="kr">Run the lift</button></div></div><div id="kf"></div>`;
+ const q=s=>el.querySelector(s),cv=q('#kc'),cx=cv.getContext('2d');
+ function run(kP,kD){let x=0,v=0,max=0;const tr=[];for(let i=0;i<600;i++){const e=1000-x,p=Math.max(-1,Math.min(1,kP*e-kD*v)),pe=Math.abs(p)<.08?0:p;v+=(pe*1500-v)/.15*.005;x+=v*.005;max=Math.max(max,x);if(i%4==0)tr.push(x)}return{tr,final:Math.round(x),over:Math.round(max-1000)}}
+ function plot(tr,n){const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);const y=v=>H-20-(v/1200)*(H-30),x=i=>36+i/150*(W-46);
+  const ink=getComputedStyle(el).color;cx.fillStyle='#3ccf8230';cx.fillRect(36,y(1030),W-46,y(970)-y(1030));cx.strokeStyle='#ffc928';cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(36,y(1000));cx.lineTo(W-10,y(1000));cx.stroke();cx.setLineDash([]);
+  cx.fillStyle=ink;cx.font='12px system-ui';cx.fillText('1000',2,y(1000)+4);cx.fillText('0',20,y(0)+4);cx.fillText('3 s',W-28,H-4);cx.fillText('target',40,y(1000)-6);
+  cx.strokeStyle='#1857d6';cx.lineWidth=3;cx.beginPath();for(let i=0;i<n&&i<tr.length;i++){i?cx.lineTo(x(i),y(tr[i])):cx.moveTo(x(i),y(tr[i]))}cx.stroke()}
+ function lab(){q('#okp').textContent=kP.toFixed(4);q('#okd').textContent=kD.toFixed(4);q('#kg').textContent=stage==1?'Stage 1 (P only): end within 30 ticks of 1000 with no more than 40 ticks of overshoot.':stage==2?'Stage 2: kP is locked at 0.006, which overshoots. Add kD until overshoot is 30 ticks or less.':'Lift tuned. That’s real control engineering!'}
+ q('#kp').oninput=e=>{kP=+e.target.value;lab()};q('#kd').oninput=e=>{kD=+e.target.value;lab()};
+ q('#kr').onclick=()=>{const r=run(kP,kD);cancelAnimationFrame(anim);let n=0;q('#kr').disabled=true;const step=()=>{if(!el.isConnected)return;n+=4;plot(r.tr,n);if(n<r.tr.length)anim=requestAnimationFrame(step);else{q('#kr').disabled=stage==3;judge(r)}};step()};
+ function judge(r){const err=Math.abs(r.final-1000),info=`Ended at ${r.final} ticks, overshoot ${Math.max(0,r.over)}.`;
+  if(stage==1){if(err<=30&&r.over<=40){stage=2;kP=.006;q('#kp').value=.006;q('#kp').disabled=true;q('#kd').disabled=false;q('#kf').innerHTML=`<div class="fb y"><b>Stage 1 cleared! ${info}</b>Small kP is gentle but stops short; big kP is fast but overshoots. Now let’s use D to get speed without the bounce.</div>`}
+   else{miss();q('#kf').innerHTML=`<div class="fb n"><b>${info}</b>${r.over>40?`Too much overshoot: kP is too big. Turn it down${kP>.004?' a lot: try somewhere around 0.002':' a step or two'}.`:'Stopped short: near the target, kP × error is too weak to move the lift. Turn kP up a step or two.'}</div>`}}
+  else if(stage==2){if(r.over<=30&&err<=30){stage=3;q('#kf').innerHTML=`<div class="fb y"><b>Tuned! ${info}</b>D pushes back against speed, like a brake that only works while moving. That’s the “D” in PID.</div>`;q('#kg').classList.add('win');done()}
+   else{miss();q('#kf').innerHTML=`<div class="fb n"><b>${info}</b>Still overshooting. Add more kD, one step at a time.</div>`}}
+  lab()}
+ lab();requestAnimationFrame(()=>plot([],0));
+},
+auto(el,done){
+ const LV=[{s:[0,5,0],t:[4,1],ob:[[1,3],[2,3],[3,3],[4,3]]},{s:[0,5,0],t:[5,0],ob:[[2,2],[2,3],[2,4],[2,5],[4,0],[4,1],[4,2],[4,3]]}];
+ const CMD={F:['↑ Forward',1.5],B:['↓ Back',1.5],SL:['← Strafe left',1.5],SR:['→ Strafe right',1.5],TL:['⟲ Turn left',1],TR:['⟳ Turn right',1]};
+ const DIR=[[0,-1],[1,0],[0,1],[-1,0]];let lv=0,prog=[],busy=false;
+ el.innerHTML=`<p class="goal" id="ag"></p><div class="g2"><div><div class="grid6" id="ab"></div><p class="small" style="text-align:center">Yellow = scoring zone · striped = field obstacles · 1 tile = 24 in</p></div><div><div class="pool">${Object.entries(CMD).map(([k,v])=>`<button class="chip" data-c="${k}">${v[0]}</button>`).join('')}</div><div class="prg" id="ap"></div><p class="small" id="at"></p><div class="row" style="margin-top:4px"><button class="btn" id="ar">Run auto</button><button class="btn alt" id="au">Undo</button><button class="btn alt" id="ac">Clear</button></div></div></div><div id="af"></div>`;
+ const q=s=>el.querySelector(s);
+ function board(){const L=LV[lv];let h='';for(let y=0;y<6;y++)for(let x=0;x<6;x++){const ob=L.ob.some(o=>o[0]==x&&o[1]==y),tg=L.t[0]==x&&L.t[1]==y;h+=`<div class="${ob?'ob':tg?'tg':''}"></div>`}q('#ab').innerHTML=h+'<div class="bot" id="bt"><i></i></div>';place(L.s[0],L.s[1],L.s[2]);q('#ag').textContent=`Level ${lv+1} of 2: reach the yellow zone in 30 s or less.`}
+ function place(x,y,h){const b=q('#bt');b.style.transform=`translate(${x*100}%,${y*100}%) rotate(${h*90}deg)`}
+ function list(){const t=prog.reduce((n,c)=>n+CMD[c][1],0);q('#ap').innerHTML=prog.map((c,i)=>`<span id="p${i}">${CMD[c][0]}</span>`).join('')||'<span class="small" style="border:0;background:none">Tap commands to build your program</span>';q('#at').textContent=`Planned time: ${t.toFixed(1)} s of 30 s`}
+ el.querySelectorAll('.pool .chip').forEach(b=>b.onclick=()=>{if(!busy&&prog.length<30){prog.push(b.dataset.c);list()}});
+ q('#au').onclick=()=>{if(!busy){prog.pop();list()}};q('#ac').onclick=()=>{if(!busy){prog=[];list();board()}};
+ q('#ar').onclick=()=>{if(busy||!prog.length)return;busy=true;const L=LV[lv];let[x,y,h]=L.s,t=0,i=0;board();q('#af').innerHTML='';
+  const step=()=>{if(!el.isConnected)return;if(i>=prog.length){busy=false;finish(x,y,t);return}const c=prog[i];el.querySelectorAll('.prg span').forEach(s=>s.classList.remove('on'));const sp=q('#p'+i);if(sp)sp.classList.add('on');t+=CMD[c][1];
+   if(t>30){busy=false;miss();q('#af').innerHTML=`<div class="fb n"><b>Time’s up at step ${i+1}</b>Autonomous ended before the robot arrived. Find a shorter route; strafing saves the time spent turning.</div>`;return}
+   if(c=='TL')h=(h+3)%4;else if(c=='TR')h=(h+1)%4;else{const dd=DIR[{F:h,B:(h+2)%4,SR:(h+1)%4,SL:(h+3)%4}[c]],nx=x+dd[0],ny=y+dd[1];
+    if(nx<0||ny<0||nx>5||ny>5||L.ob.some(o=>o[0]==nx&&o[1]==ny)){busy=false;miss();q('#bt').classList.add('bonk');q('#af').innerHTML=`<div class="fb n"><b>Bonk! Step ${i+1} hit ${nx<0||ny<0||nx>5||ny>5?'the wall':'an obstacle'}</b>Real autos crash like this too. Trace your path tile by tile, then fix that step.</div>`;return}x=nx;y=ny}
+   place(x,y,h);i++;setTimeout(step,420)};step()};
+ function finish(x,y,t){const L=LV[lv];if(x==L.t[0]&&y==L.t[1]){q('#af').innerHTML=`<div class="fb y"><b>Scored in ${t.toFixed(1)} s!</b>${lv==0?'Every real autonomous is just a list of steps like this, with sensors making each step accurate.':'Tricky route! On a real robot, odometry keeps each move accurate.'}</div>`;lv++;if(lv<2){prog=[];setTimeout(()=>{if(el.isConnected){board();list()}},1200)}else{q('#ag').textContent='Both autos scored!';q('#ag').classList.add('win');el.querySelectorAll('button').forEach(b=>b.disabled=true);done()}}
+  else{miss();q('#af').innerHTML='<div class="fb n"><b>The robot stopped short of the zone</b>Add more steps, or check your turns: after a turn, “forward” points a new way.</div>'}}
+ board();list();
+}};
+
+/* ================= STATE ================= */
+const KEY='rookieBootcamp.v2';let P={};
+try{P=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){P={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const rec=id=>P[id]||(P[id]={at:0,xp:0,miss:0,ok:[],best:0,stars:0,done:false});
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const totXP=()=>S.reduce((n,s)=>n+Math.max(rec(s.id).best,rec(s.id).xp),0);
+const totStars=()=>S.reduce((n,s)=>n+rec(s.id).stars,0);
+const nDone=()=>S.filter(s=>rec(s.id).done).length;
+const rank=()=>nDone()==S.length?'Bootcamp Ready':['Recruit','Pit Crew','Builder','Drive Team'][Math.min(3,Math.floor(totStars()/8))];
+let actx=null;
+function beep(ok){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='triangle';o.frequency.setValueAtTime(ok?660:240,t);if(ok)o.frequency.setValueAtTime(990,t+.09);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.26)}catch(e){}}
+
+function side(){
+ const d=nDone();$('#xp').textContent=totXP()+' XP';$('#rk').textContent=rank();$('#pb').style.width=(d/S.length*100)+'%';
+ $('#pm').textContent=`${d} of ${S.length} stations complete · ${totStars()} of ${S.length*3} stars`;
+ $('#sl').innerHTML=S.map(s=>{const r=rec(s.id);return `<li><button class="st" data-id="${s.id}"><span class="num" style="background:${s.col}">${s.n}</span><b>${s.name}</b>${r.done?`<span class="ck">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span>`:r.at?`<span class="ip">step ${r.at+1}/${s.steps.length}</span>`:''}</button></li>`}).join('');
+ $('#cw').innerHTML=d==S.length?'<button class="btn" id="rw">Play the BIOBUZZ sim</button> <button class="btn alt" id="cb">Certificate</button>':'';
+ const lk=$('#lk');lk.hidden=d==S.length;lk.textContent=`🔒 Final reward: finish all ${S.length} stations to unlock a BIOBUZZ driving simulator. ${d} of ${S.length} done.`;
+}
+$('#sl').addEventListener('click',e=>{const b=e.target.closest('.st');if(b){const s=S.find(s=>s.id==b.dataset.id);R.goal={x:s.x,y:s.y,id:s.id};$('#cv').focus({preventScroll:true})}});
+$('#cw').addEventListener('click',e=>{if(e.target.id=='cb')cert();if(e.target.id=='rw')reward()});
+$('#pc').onclick=credits;
+$('#nb').onclick=notebook;
+let rsArm=0;$('#rs').onclick=()=>{const b=$('#rs');if(!rsArm){rsArm=1;b.textContent='Click again to erase everything';setTimeout(()=>{rsArm=0;b.textContent='Reset progress'},3000)}else{P={};save();side();rsArm=0;b.textContent='Progress erased'}};
+
+/* ================= DIALOG FLOW ================= */
+const ov=$('#ov'),db=$('#db');let cur=null;
+const bg=()=>document.querySelectorAll('body>header,body>main,body>footer');
+function show(col){$('#pan').style.setProperty('--c',col||'var(--blue)');ov.hidden=false;keys.clear();$('#pan').scrollTop=0;bg().forEach(e=>e.inert=true)}
+function close(){ov.hidden=true;cur=null;bg().forEach(e=>e.inert=false);side();$('#cv').focus({preventScroll:true})}
+$('#dx').onclick=close;ov.addEventListener('click',e=>{if(e.target==ov)close()});
+function miss(){if(cur){cur.r.miss++;cur.wrong[cur.i]=1;save();const st=cur.s.steps[cur.i];if(st.k=='s'&&HELP[st.sim]&&++cur.sm>=3)stuck(st.sim)}beep(false)}
+function open(id){const s=S.find(s=>s.id==id),r=rec(s.id);if(r.at>=s.steps.length)r.at=0;cur={s,r,i:r.at,wrong:{},tries:{},sm:0};show(s.col);render()}
+function solve(xp){const r=cur.r;if(!r.ok[cur.i]){r.ok[cur.i]=1;r.xp+=xp;save();$('#xp').textContent=totXP()+' XP'}const n=$('#nx');if(n){n.disabled=false}beep(true)}
+function render(){
+ const s=cur.s,st=s.steps[cur.i],r=cur.r,last=cur.i==s.steps.length-1;$('#pan').scrollTop=0;cur.sm=0;
+ let h=`<div class="dh"><span class="disp">${s.n}. ${s.name}</span><span class="small">Step ${cur.i+1} of ${s.steps.length} · ${r.xp} XP</span></div><div class="prog">${s.steps.map((x,i)=>`<i class="${r.ok[i]?'d':i==cur.i?'c':''}"></i>`).join('')}</div>`;
+ if(st.k=='l')h+=`<span class="tag">Learn</span><h2 id="dt">${st.h}</h2><div class="lb">${st.b}</div>`;
+ if(st.k=='s')h+=`<span class="tag s">Try it · simulator</span><h2 id="dt">${st.h}</h2><p>${st.b}</p><div class="sim" id="sm"></div>`;
+ if(st.k=='q'){h+=`<span class="tag q">Quick check</span><p class="q" id="dt">${esc(st.q)}</p>`;if(st.code)h+=code(st.code);
+  if(st.t=='mcq')h+=`<div class="opts">${shuf(st.o).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  if(st.t=='num')h+=`<form id="nf" class="row" style="margin-top:0"><input type="number" step="any" inputmode="decimal" id="ni" aria-label="Answer in ${st.u}" required><span>${st.u}</span><button class="btn">Check</button></form>`;
+  if(st.t=='ord')h+=`<p class="small">Tap items in order. Tap a placed item to send it back.</p><div class="seq" id="sq"></div><div class="pool" id="po"></div><div class="row"><button class="btn" id="oc" disabled>Check order</button></div>`;
+  h+='<div id="fb"></div>'}
+ h+=`<div class="nav"><span>${cur.i>0?'<button class="btn alt" id="bk">Back</button>':''}</span><button class="btn" id="nx" ${st.k!='l'&&!r.ok[cur.i]?'disabled':''}>${last?'Finish station':st.k=='l'?'Got it':'Continue'}</button></div>`;
+ db.innerHTML=h;
+ $('#nx').onclick=()=>{if(st.k=='l')solve(2);if(cur.i<s.steps.length-1){cur.i++;r.at=cur.i;save();render()}else complete()};
+ if($('#bk'))$('#bk').onclick=()=>{cur.i--;render()};
+ if(st.k=='s'){SIMS[st.sim]($('#sm'),()=>solve(20));if(r.ok[cur.i])$('#nx').disabled=false}
+ if(st.k=='q')ask(st);
+ if(st.k=='l')$('#nx').focus({preventScroll:true});
+}
+function ask(st){
+ const r=cur.r,fb=$('#fb'),good=why=>{fb.innerHTML=`<div class="fb y" role="status"><b>${cur.wrong[cur.i]?'Got it! +4 XP':'Correct! +10 XP'}</b>${esc(why)}</div>`;solve(cur.wrong[cur.i]?4:10);$('#nx').focus()};
+ const ans=st.t=='num'?st.a+' '+st.u:st.t=='ord'?st.o.join(' → '):st.o[0];
+ const lock=()=>{db.querySelectorAll('.opt,#ni,#nf button').forEach(b=>{b.disabled=true;if(st.t=='mcq'&&b.dataset.v==st.o[0])b.classList.add('good')});if(st.t=='num')$('#ni').value=st.a;if(st.t=='ord'){cur.pick=st.o.slice();cur.pool=st.o;drawOrd(st,true)}};
+ if(r.ok[cur.i]){fb.innerHTML=`<div class="fb y"><b>Answer: ${esc(ans)}</b>${esc(st.why)}</div>`;lock();return}
+ /* try 1: hint · try 2: bigger hint · try 3: walk through the answer so nobody gets stuck */
+ const wrong=extra=>{miss();const n=cur.tries[cur.i]=(cur.tries[cur.i]||0)+1;
+  if(n>=3){lock();fb.innerHTML=`<div class="fb y" role="status"><b>Let’s walk through it. The answer is ${esc(ans)}.</b>${esc(st.why)}<span class="small" style="display:block;margin-top:6px">Tricky one! Read the reason once more, then keep going. +2 XP</span></div>`;solve(2);$('#nx').focus();return n}
+  fb.innerHTML=`<div class="fb n" role="status"><b>${n==1?'Not quite. Hint:':'Closer! Here’s a bigger hint:'}</b>${esc((extra?extra+' ':'')+(n==1?st.hint:(st.h2||st.hint)))}<span class="small" style="display:block;margin-top:6px">${n==1?'Two more tries, then I’ll show you how it’s done.':'One more try, then I’ll show you how it’s done.'}</span></div>`;return n};
+ if(st.t=='mcq')db.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.v==st.o[0]){db.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');good(st.why)}else{b.classList.add('bad');b.disabled=true;wrong()}});
+ if(st.t=='num'){$('#nf').onsubmit=e=>{e.preventDefault();const v=parseFloat($('#ni').value);if(isNaN(v))return;const d=Math.abs(v-st.a);
+  if(d<=Math.max(st.tol,Math.abs(st.a)*.02)+1e-9){$('#ni').disabled=true;$('#nf button').disabled=true;good((d>st.tol+1e-9?`Close enough! The exact answer is ${st.a} ${st.u}. `:'')+st.why)}
+  else{const m=(st.m||[]).find(([x])=>Math.abs(v-x)<=Math.max(Math.abs(x)*.02,.01));if(wrong(m&&m[1])<3)$('#ni').select()}}}
+ if(st.t=='ord'){cur.pick=[];cur.pool=shuf(st.o);drawOrd(st);$('#oc').onclick=()=>{let k=0;while(k<st.o.length&&cur.pick[k]==st.o[k])k++;
+  if(k==st.o.length){db.querySelectorAll('.chip').forEach(c=>{c.disabled=true;c.classList.add('good')});$('#oc').disabled=true;good(st.why)}
+  else{const n=(cur.tries[cur.i]||0)+1,place=n==2&&k<st.o.length-1;cur.pick=cur.pick.slice(0,k);if(place)cur.pick.push(st.o[k]);drawOrd(st);
+   wrong((k?`The first ${k} ${k==1?'is':'are'} right and stayed.`:'The first item isn’t right yet.')+(place?' I placed the next one for you.':''))}}}
+}
+function drawOrd(st,lock){
+ $('#sq').innerHTML=cur.pick.map((v,i)=>`<button class="chip ${lock?'good':''}" data-i="${i}" ${lock?'disabled':''}>${esc(v)}</button>`).join('');
+ $('#po').innerHTML=lock?'':cur.pool.filter(v=>!cur.pick.includes(v)).map(v=>`<button class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+ $('#oc').disabled=lock||cur.pick.length!=st.o.length;
+ $('#sq').onclick=e=>{const b=e.target.closest('.chip');if(b&&!b.disabled){cur.pick.splice(+b.dataset.i,1);drawOrd(st)}};
+ $('#po').onclick=e=>{const b=e.target.closest('.chip');if(b){cur.pick.push(b.dataset.v);drawOrd(st);($('#po .chip')||$('#oc')).focus()}};
+}
+function complete(){
+ const s=cur.s,r=cur.r,stars=r.miss<=1?3:r.miss<=4?2:1,first=!r.done;
+ r.best=Math.max(r.best,r.xp);r.stars=Math.max(r.stars,stars);r.done=true;const got=r.xp;r.at=0;r.xp=0;r.miss=0;r.ok=[];save();side();
+ const nx=S.find(x=>!rec(x.id).done&&x.n>s.n)||S.find(x=>!rec(x.id).done);
+ db.innerHTML=`<span class="tag s">Station complete</span><h2 id="dt">${s.name} done!</h2><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>${got} XP this run. ${stars==3?'Almost no misses. Excellent.':'Replay any time to earn more stars: fewer misses, more stars.'} The lessons are saved in your notebook.</p><p class="small">Rank: <b>${rank()}</b></p><div class="row">${nx?`<button class="btn" id="go">Drive to ${nx.n}. ${nx.name}</button>`:'<button class="btn" id="rwd">Claim your reward</button><button class="btn alt" id="ce">Certificate</button>'}<button class="btn alt" id="bf">Back to the field</button></div>${nx?'':'<p class="fb y"><b>Every station complete!</b>Your final reward is unlocked: a BIOBUZZ simulator to drive this season’s game.</p>'}`;
+ if($('#go'))$('#go').onclick=()=>{R.goal={x:nx.x,y:nx.y,id:nx.id};close()};
+ if($('#ce'))$('#ce').onclick=cert;if($('#rwd'))$('#rwd').onclick=reward;$('#bf').onclick=close;($('#go')||$('#rwd')).focus();
+}
+function notebook(){
+ show('var(--blue)');let any=false;
+ const h=S.map(s=>{const r=rec(s.id),lim=r.done?s.steps.length:r.at;const ls=s.steps.filter((x,i)=>x.k=='l'&&i<lim);if(!ls.length)return '';any=true;return `<h3 style="font-size:20px;margin:18px 0 6px;color:${s.col}">${s.n}. ${s.name}</h3>`+ls.map(l=>`<details><summary>${l.h}</summary><div class="lb" style="margin-top:8px">${l.b}</div></details>`).join('')}).join('');
+ const n=P.notes||{},hasS=Array.isArray(P.sketch)&&P.sketch.length;const nt=[['score','How robots score'],['most','Worth the most points'],['end','Endgame'],['add','Idea to add from the championship'],['change','What I’d change in my design']].filter(([k])=>(n[k]||'').trim()).map(([k,t])=>`<p style="margin:4px 0"><b>${t}:</b> ${esc(n[k])}</p>`).join('');
+ db.innerHTML=`<h2 id="dt">Your notebook</h2><p class="small">Every lesson you’ve read lands here, ready to review before bootcamp.</p>${hasS?'<h3 style="font-size:20px;margin:14px 0 6px">My robot sketch</h3><div class="pad" style="max-width:420px"><canvas id="nbc" aria-label="Your robot sketch"></canvas></div>':''}${nt?'<h3 style="font-size:20px;margin:14px 0 6px">My notes</h3>'+nt:''}${any||hasS?h:'<p>Nothing yet. Drive to station 1 to start filling it.</p>'}`;
+ if(hasS)requestAnimationFrame(()=>drawSketch($('#nbc'),P.sketch,true));
+}
+function cert(){
+ show('var(--hi)');const ds=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ db.innerHTML=`<h2 id="dt">Bootcamp ready</h2><label for="cn">Your name</label><div class="row" style="margin-top:6px"><input type="text" id="cn" maxlength="40" autocomplete="name"></div><div class="cert"><div class="disp" style="font-size:18px;color:var(--mut)">Rookie Robot Bootcamp</div><div class="nm" id="cnm"></div><p style="margin:0">completed all ${S.length} training stations: ${S.map(s=>s.name).join(', ')}</p><p class="disp" style="font-size:22px;margin:12px 0 0">${totStars()} of ${S.length*3} stars · ${totXP()} XP</p><p class="small" style="margin:6px 0 0">${esc(ds)}</p></div><div class="row"><button class="btn" id="cp">Copy summary</button><button class="btn alt" id="crw">Your reward: BIOBUZZ sim</button><span class="small" id="cps" role="status"></span></div>`;
+ $('#crw').onclick=reward;
+ const paint=()=>{$('#cnm').textContent=$('#cn').value.trim()||'Rookie';P.name=$('#cn').value;save()};$('#cn').value=P.name||'';paint();$('#cn').oninput=paint;$('#cn').focus();
+ $('#cp').onclick=()=>{const t=`${$('#cnm').textContent} completed Rookie Robot Bootcamp: all ${S.length} stations, ${totStars()}/${S.length*3} stars, ${totXP()} XP (${ds}).`;navigator.clipboard.writeText(t).then(()=>$('#cps').textContent='Copied. Paste it into your team chat.',()=>$('#cps').textContent=t)};
+}
+function welcome(){P.seen=1;save();show('var(--hi)');db.innerHTML=`<h2 id="dt">Welcome to the team!</h2><p>This field is your training ground. Drive your rookie bot to each numbered station and you will:</p><ul class="lb"><li><b>Learn</b> the idea with a short lesson.</li><li><b>Try it</b> in a hands-on simulator: measure with calipers, tune a slicer, drive mecanum wheels, gear a shooter, tune a PID loop and program an autonomous.</li><li><b>Check</b> what stuck. Each wrong try gets a more helpful hint, and after three tries you’ll see how it’s done.</li></ul><p>Drive with <kbd>W A S D</kbd> or the arrow keys and press <kbd>E</kbd> at a station, or just tap one. Start with <b>1. FTC History &amp; Worlds</b>. Finish all ${S.length} stations to unlock a final reward.</p><div class="row"><button class="btn" id="wg">Drive to station 1</button></div>`;$('#wg').onclick=()=>{P.seen=1;save();R.goal={x:S[0].x,y:S[0].y,id:S[0].id};close()};$('#wg').focus()}
+
+function reward(){
+ show('var(--hi)');const dr=P.drills||(P.drills={});const NC='https://biobuzz.ncssmftc.org';
+ const T={ready:['1. Get ready',`<ol class="steps"><li>Use a laptop or desktop with Chrome, Edge or Firefox.</li><li>Plug in a game controller (USB or Bluetooth): an Xbox-style controller, a PlayStation controller, or the Logitech F310 most FTC teams own, with the switch on its back set to <b>X</b>.</li><li>Press any button on the controller so the browser notices it.</li><li>Open the simulator link above. The panel should say <b>Controller 1</b> followed by your controller’s name.</li></ol><p class="small">No controller? You can still watch the AI play full matches, change robot settings, and use the Lessons and Match Lab. To drive with a keyboard or phone, use the hirsu-dev simulator listed below.</p>`],
+  drive:['2. Drive a match',`<ol class="steps"><li>Open the robot settings: click the <b>gear icon</b>, or right-click a <b>red</b> robot. Only red robots can have a human driver.</li><li>Set <b>Driver</b> to <b>Controller 1</b>.</li><li>Click <b>Play</b> in the control bar at the top left, or press <kbd>Enter</kbd> or the controller’s Start button.</li><li>Autonomous runs by itself for the first 30 seconds. You take over when TeleOp starts.</li></ol><div class="keys"><kbd>Left stick</kbd><span>drive and strafe (field-centric by default)</span><kbd>Right stick</kbd><span>turn</span><kbd>LB</kbd><span>shoot NECTAR</span><kbd>RB</kbd><span>shoot POLLEN</span><kbd>LT</kbd><span>place POLLEN in a FLOWER</span><kbd>RT</kbd><span>place NECTAR in a FLOWER</span><kbd>R</kbd><span>reset the match</span><kbd>C</kbd><span>change the camera (or the controller’s View button)</span></div>`],
+  team:['3. Two drivers and review',`<p style="margin-top:0"><b>Two drivers:</b> plug in a second controller and set the other red robot to <b>Controller 2</b>. The two of you are an alliance against two AI robots.</p><p><b>Review the match like a coach:</b></p><div class="keys"><kbd>M</kbd><span>mark a moment during the match</span><kbd>V</kbd><span>open the review</span><kbd>Space</kbd><span>play or pause the replay</span><kbd>← →</kbd><span>jump to the previous or next mark</span></div><p class="small">In the review, click a robot to type a note about what it did.</p>`],
+  dev:['4. Run it yourself',`<p class="small" style="margin-top:0">For programmers. The code is open source (MIT licence), so your team can read it, change it and share it. You need <b>Node.js 20 or later</b> and <b>Git</b>.</p><pre class="sh">git clone https://github.com/caryden/ftc-biobuzz-sim.git
+cd ftc-biobuzz-sim
+npm install
+npm run dev</pre><p class="small">Open the address it prints (usually http://localhost:5173), go to <b>Simulator</b> and click <b>Play</b>. <code>npm test</code> runs its tests without a browser. The field and ball models belong to <i>FIRST</i> and others, not to the MIT licence; see the project’s NOTICE file.</p>`]};
+ const D=[['watch','Watch one full match with the AI driving every robot. Which robot scored the most, and how?'],['drive','Drive a red robot for a whole match and write down your alliance’s score.'],['config','Change one robot setting, such as the launcher, and play again. Did the score change?'],['lesson','Read one of the ten Lessons and try its advice in a match.'],['team','Play a match with a teammate on a second controller.']];
+ db.innerHTML=`<div class="conf" aria-hidden="true"></div><span class="tag s">Reward unlocked</span><h2 id="dt">Drive BIOBUZZ</h2><p>You finished every station. Your reward is the <b>NCSSM BIOBUZZ Lab</b>, built by students and mentors of NCSSM FTC teams 5064, 8569 and 22377. It plays full BIOBUZZ matches on the official field with the real rules.</p>
+ ${lcard('Play: NCSSM BIOBUZZ Simulator',NC+'/sim/','Free · runs in your browser · best with a game controller')}
+ <div class="ph2" style="margin-top:10px">${lcard('Ten lessons',NC+'/lessons/','What to build, what to practise, how to plan a match')}${lcard('Match Lab',NC+'/lab/','Build an alliance and see its chance of winning')}</div>
+ <ul class="lb"><li><b>A full 2:30 match</b>: autonomous, transition and TeleOp, with scoring, ranking points and a referee that calls pins.</li><li><b>The official field</b>, built from <i>FIRST</i>’s CAD. HIVEs tip the way the field setup guide says they should.</li><li><b>Realistic robots</b>: mecanum drive with a motor and battery model. Change each robot’s settings and see what wins.</li><li><b>You drive the red robots</b> with one or two controllers while the AI drives the rest. Afterwards, replay the match and add notes.</li><li><b>Open source</b>, backed by the results of about 12,000 simulated matches.</li></ul>
+ <h3 class="disp" style="font-size:20px;margin:16px 0 8px">Set it up</h3><div class="row" style="margin:0 0 8px" role="tablist">${Object.entries(T).map(([k,v])=>`<button class="chip" role="tab" data-t="${k}">${v[0]}</button>`).join('')}</div><div id="rwt" role="tabpanel"></div>
+ <h3 class="disp" style="font-size:20px;margin:16px 0 8px">Practice drills</h3>${D.map(([k,t])=>`<label class="cb"><input type="checkbox" data-k="${k}" ${dr[k]?'checked':''}> ${t}</label>`).join('')}
+ <div class="fb n"><b>Good to know</b>It’s made by FTC students and mentors, not by <i>FIRST</i>. The intake, launcher and placement are approximate models, so a real robot will behave differently. The Competition Manual always wins. Driving needs a game controller; there are no keyboard or touch driving controls.</div>
+ <details style="margin-top:14px"><summary>No controller? Two more BIOBUZZ simulators</summary><div class="vids" style="margin-top:8px">${lcard('BIOBUZZ Simulator by hirsu-dev','https://hirsu-dev.github.io/biobuzz-simulator/','Drive with a keyboard or a phone’s touch controls · AI teammates · multiplayer rooms')}</div><p class="small">On a computer: W A S D drive, J / L or the arrow keys turn, Space shoots, Shift intakes, C places in a flower, Esc opens the menu. On a phone: turn it sideways, tap Fullscreen, use the left pad to drive and the on-screen buttons to shoot and collect.</p><div class="vids">${lcard('BIOBUZZ Sim by fanaustinca','https://fanaustinca.github.io/biobuzz-sim/','Detailed turret-and-flywheel robots, an autonomous path recorder, keyboard or gamepad')}</div><p class="small">Keys: W A S D drive, Q / E rotate, Space shoots, F / B intakes, T auto-aims, Enter starts.</p></details>
+ <div class="row"><button class="btn" id="rce">Certificate</button><button class="btn alt" id="rbf">Back to the field</button></div>`;
+ const tab=k=>{db.querySelectorAll('[data-t]').forEach(b=>{const on=b.dataset.t==k;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});$('#rwt').innerHTML=T[k][1]};
+ db.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('ready');
+ db.querySelectorAll('.cb input').forEach(i=>i.onchange=()=>{dr[i.dataset.k]=i.checked;save()});
+ $('#rce').onclick=cert;$('#rbf').onclick=close;
+ const cf=db.querySelector('.conf'),cc=['#ffc928','#1857d6','#d62839','#3ccf82','#ff7a1a'];for(let i=0;i<48;i++){const e=document.createElement('i');e.style.cssText=`left:${(Math.random()*98).toFixed(1)}%;background:${cc[i%5]};animation-delay:${(Math.random()*.7).toFixed(2)}s`;cf.append(e)}setTimeout(()=>cf.remove(),3400);
+ beep(true);db.querySelector('a.vc').focus();
+}
+function credits(){
+ show('var(--blue)');
+ const L=[['FTC Docs','https://ftc-docs.firstinspires.org','© 2022 FIRST Tech Challenge, BSD 3-Clause licence','Control Hub, Driver Hub, power switch, two linked hubs, battery, calipers, hex keys, flush cutters, FDM printer, printed parts, TPU rollers, infill and layer-line samples, DECODE field diagram, World Championship field, BIOBUZZ hive cell AprilTags, Dr. Woodie Flowers.'],['Game Manual 0','https://gm0.org','CC BY-NC 2.0 (attribution, non-commercial)','Robot photos and renders from FTC teams 731, 8417, 8680, 8802 and 12518 as named in each caption, plus the drivetrain pod, mecanum wheel, gears, timing belt, Powerpole connectors and slide rigging diagrams.']];
+ db.innerHTML=`<h2 id="dt">Photo credits</h2><p>Real photos make the lessons stick. These come from two community resources every FTC team should bookmark. Images were resized; nothing else was changed.</p>${L.map(([n,u,l,w])=>`<h3 class="disp" style="font-size:20px;margin:14px 0 4px"><a href="${u}" target="_blank" rel="noopener">${n}</a></h3><p class="small" style="margin:0 0 4px"><b>${l}</b></p><p style="margin:0">${w}</p>`).join('')}
+ <details style="margin-top:14px"><summary>FTC Docs licence (BSD 3-Clause)</summary><pre style="white-space:pre-wrap;font-size:12px">Copyright (c) 2022, FIRST Tech Challenge
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre></details>
+ <p class="small">The Game Manual 0 licence is at <a href="https://creativecommons.org/licenses/by-nc/2.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by-nc/2.0</a>. This game is not endorsed by <i>FIRST</i>, Game Manual 0 or any team shown.</p>`;
+}
+
+/* ================= FIELD ================= */
+const cv=$('#cv'),ctx=cv.getContext('2d'),fig=$('#fig'),pr=$('#pr');
+let W=0,T=0;const R={x:3,y:1.95,a:-Math.PI/2,goal:null},keys=new Set();let near=null,pt='';
+function fit(){W=fig.clientWidth;const d=devicePixelRatio||1;cv.width=W*d;cv.height=W*d;ctx.setTransform(d,0,0,d,0,0);T=W/6}
+const ro=new ResizeObserver(fit);ro.observe(fig);fit();
+const KM={arrowup:'u',w:'u',arrowdown:'d',s:'d',arrowleft:'l',a:'l',arrowright:'r',d:'r'};
+addEventListener('keydown',e=>{
+ if(!ov.hidden){if(e.key=='Escape')close();return}
+ if(e.target.matches('input,textarea,select'))return;
+ const k=KM[e.key.toLowerCase()];
+ if(k){keys.add(k);R.goal=null;e.preventDefault();return}
+ if((e.key=='e'||e.key=='E'||e.key=='Enter'||e.key==' ')&&near&&(e.target==cv||e.target==document.body)){e.preventDefault();open(near.id)}
+});
+addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)keys.delete(k)});
+addEventListener('blur',()=>keys.clear());
+cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/T,y=(e.clientY-b.top)/T;const s=S.find(s=>Math.abs(x-s.x)<.55&&Math.abs(y-s.y)<.55);if(s){if(near==s)open(s.id);else R.goal={x:s.x,y:s.y,id:s.id}}else R.goal={x,y}});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function icon(id,z){
+ ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=Math.max(1.5,z*.1);ctx.lineCap='round';ctx.lineJoin='round';const ci=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke()};
+ if(id=='history'){ci(0,0,z*.85);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-z*.5);ctx.moveTo(0,0);ctx.lineTo(z*.35,z*.2);ctx.stroke();ctx.beginPath();ctx.moveTo(-z*1.05,-z*.15);ctx.lineTo(-z*.85,z*.1);ctx.lineTo(-z*.6,-z*.12);ctx.stroke()}
+ if(id=='safety'){rr(-z,-z*.35,z*2,z*.7,z*.3);ctx.stroke();ci(-z*.45,0,z*.25);ci(z*.45,0,z*.25)}
+ if(id=='metric'){ctx.rotate(-.5);ctx.strokeRect(-z,-z*.28,z*2,z*.56);for(let i=1;i<8;i++){const x=-z+i*z/4;ctx.beginPath();ctx.moveTo(x,-z*.28);ctx.lineTo(x,-z*.28+(i%2?z*.18:z*.32));ctx.stroke()}}
+ if(id=='cad'){ctx.beginPath();ctx.moveTo(0,-z);ctx.lineTo(z*.85,-z*.5);ctx.lineTo(z*.85,z*.5);ctx.lineTo(0,z);ctx.lineTo(-z*.85,z*.5);ctx.lineTo(-z*.85,-z*.5);ctx.closePath();ctx.moveTo(-z*.85,-z*.5);ctx.lineTo(0,0);ctx.lineTo(z*.85,-z*.5);ctx.moveTo(0,0);ctx.lineTo(0,z);ctx.stroke()}
+ if(id=='print'){ctx.strokeRect(-z*.55,-z*.95,z*1.1,z*.6);ctx.beginPath();ctx.moveTo(-z*.3,-z*.35);ctx.lineTo(z*.3,-z*.35);ctx.lineTo(0,z*.05);ctx.closePath();ctx.fill();for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-z*(.9-i*.12),z*(.45+i*.22));ctx.lineTo(z*(.9-i*.12),z*(.45+i*.22));ctx.stroke()}}
+ if(id=='wiring'){ctx.beginPath();ctx.moveTo(z*.2,-z);ctx.lineTo(-z*.45,z*.1);ctx.lineTo(z*.05,z*.1);ctx.lineTo(-z*.2,z);ctx.lineTo(z*.45,-z*.1);ctx.lineTo(-z*.05,-z*.1);ctx.closePath();ctx.fill()}
+ if(id=='drive'){ci(0,0,z*.85);ci(0,0,z*.25);for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*z*.45,Math.sin(a)*z*.45);ctx.lineTo(Math.cos(a+.5)*z*.8,Math.sin(a+.5)*z*.8);ctx.stroke()}}
+ if(id=='mech'){ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?z*.68:z*.92;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.stroke();ci(0,0,z*.28)}
+ if(id=='code'){ctx.font=`700 ${z*1.5}px "Chakra Petch",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('{ }',0,z*.05)}
+ if(id=='sensors'){ctx.beginPath();ctx.arc(0,0,z*.18,0,7);ctx.fill();for(const r of[.5,.85]){ctx.beginPath();ctx.arc(0,0,z*r,-2.4,-.7);ctx.stroke();ctx.beginPath();ctx.arc(0,0,z*r,.7,2.4);ctx.stroke()}}
+ if(id=='match'){ci(0,z*.12,z*.78);ctx.beginPath();ctx.moveTo(0,z*.12);ctx.lineTo(z*.35,-z*.25);ctx.stroke();ctx.fillRect(-z*.16,-z*.95,z*.32,z*.22)}
+ if(id=='team'){for(const dx of[-.42,.42]){ci(z*dx,-z*.3,z*.28);ctx.beginPath();ctx.arc(z*dx,z*.75,z*.52,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}}
+}
+function draw(t){
+ ctx.clearRect(0,0,W,W);
+ for(let i=0;i<6;i++)for(let j=0;j<6;j++){ctx.fillStyle=(i+j)%2?'#3b4049':'#41464f';ctx.fillRect(i*T,j*T,T,T)}
+ ctx.strokeStyle='#00000070';ctx.lineWidth=2;for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(i*T,0);ctx.lineTo(i*T,W);ctx.moveTo(0,i*T);ctx.lineTo(W,i*T);ctx.stroke()}
+ ctx.fillStyle='#d62839';ctx.fillRect(0,0,6,W);ctx.fillStyle='#1857d6';ctx.fillRect(W-6,0,6,W);ctx.strokeStyle='#c9ced6';ctx.lineWidth=3;ctx.strokeRect(1.5,1.5,W-3,W-3);
+ ctx.strokeStyle='#ffffff30';ctx.lineWidth=Math.max(2,T*.04);ctx.setLineDash([T*.08,T*.08]);ctx.beginPath();S.forEach((s,i)=>i?ctx.lineTo(s.x*T,s.y*T):ctx.moveTo(s.x*T,s.y*T));ctx.stroke();ctx.setLineDash([]);
+ const nx=S.find(s=>!rec(s.id).done);
+ for(const s of S){const cx=s.x*T,cy=s.y*T,w=T*1.08,r=rec(s.id),on=near==s,nxt=nx==s;
+  ctx.save();if(on||nxt){ctx.shadowColor=on?s.col:'#ffc928';ctx.shadowBlur=(on?18:10)+6*Math.sin(t/200)}
+  rr(cx-w/2,cy-w/2,w,w,T*.14);ctx.fillStyle=r.done?s.col+'66':'#1d212899';ctx.fill();ctx.lineWidth=on?4:3;ctx.strokeStyle=r.done?'#ffc928':s.col;ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(cx,cy-T*.1);icon(s.id,T*.2);ctx.restore();
+  ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(10,T*.13)}px "Chakra Petch",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.sh,cx,cy+T*.33);
+  ctx.fillStyle=s.col;rr(cx-w/2+3,cy-w/2+3,T*.22,T*.22,4);ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(9,T*.13)}px "Chakra Petch",sans-serif`;ctx.fillText(s.n,cx-w/2+3+T*.11,cy-w/2+3+T*.115);
+  if(r.done){ctx.fillStyle='#ffc928';ctx.font=`${Math.max(9,T*.12)}px system-ui`;ctx.textAlign='right';ctx.fillText('★'.repeat(r.stars),cx+w/2-5,cy-w/2+T*.12)}}
+ if(R.goal&&!R.goal.id){ctx.strokeStyle='#ffc928';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(R.goal.x*T,R.goal.y*T,T*.12,0,7);ctx.stroke();ctx.setLineDash([])}
+ const z=T*.55;ctx.save();ctx.translate(R.x*T,R.y*T);ctx.rotate(R.a);
+ ctx.fillStyle='#0006';rr(-z/2+4,-z/2+5,z,z,z*.12);ctx.fill();
+ for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const wx=sx*z*.3,wy=sy*z*.43;ctx.fillStyle='#111';rr(wx-z*.16,wy-z*.09,z*.32,z*.18,3);ctx.fill();ctx.strokeStyle='#777';ctx.lineWidth=1.2;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(wx+k*z*.09-z*.04*sx*sy,wy-z*.07);ctx.lineTo(wx+k*z*.09+z*.04*sx*sy,wy+z*.07);ctx.stroke()}}
+ ctx.fillStyle='#2b3038';rr(-z*.42,-z*.34,z*.84,z*.68,z*.08);ctx.fill();ctx.fillStyle='#ffc928';rr(-z*.34,-z*.26,z*.62,z*.52,z*.06);ctx.fill();ctx.fillStyle='#ff7a1a';rr(-z*.24,-z*.14,z*.26,z*.28,3);ctx.fill();
+ ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(z*.48,0);ctx.lineTo(z*.32,-z*.13);ctx.lineTo(z*.32,z*.13);ctx.closePath();ctx.fill();ctx.restore();
+}
+let last=performance.now();
+function loop(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;
+ let vx=(keys.has('r')-keys.has('l')),vy=(keys.has('d')-keys.has('u'));
+ if(R.goal&&ov.hidden){const dx=R.goal.x-R.x,dy=R.goal.y-R.y,d=Math.hypot(dx,dy);if(d<.06){const g=R.goal;R.goal=null;if(g.id)open(g.id)}else{vx=dx/d;vy=dy/d;if(d<.3){vx*=d/.3+.2;vy*=d/.3+.2}}}
+ const m=Math.hypot(vx,vy);
+ if(m>0&&ov.hidden){const sp=3/Math.max(1,m);R.x=Math.min(5.7,Math.max(.3,R.x+vx*sp*dt));R.y=Math.min(5.7,Math.max(.3,R.y+vy*sp*dt));const ta=Math.atan2(vy,vx);let da=((ta-R.a+Math.PI*3)%(Math.PI*2))-Math.PI;R.a+=da*Math.min(1,dt*10)}
+ near=S.find(s=>Math.abs(R.x-s.x)<.5&&Math.abs(R.y-s.y)<.5)||null;
+ const nt=near?(rec(near.id).done?`✓ ${near.n}. ${near.name}: press E or tap to replay`:`${near.n}. ${near.name}: press E or tap to ${rec(near.id).at?'continue':'start'}`):'';
+ if(nt!=pt){pt=nt;pr.textContent=nt;pr.hidden=!nt}
+ if(W)draw(t);requestAnimationFrame(loop);
+}
+side();requestAnimationFrame(loop);if(!P.seen)welcome();
+}
+</script>
+</body>
+</html>
